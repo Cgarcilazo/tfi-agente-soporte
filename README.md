@@ -143,7 +143,7 @@ Detalle en [docs/decisiones.md](docs/decisiones.md). En resumen:
 Requisitos: Python 3.11 o superior, y Docker con Docker Compose para la opción con contenedores.
 
 ```bash
-git clone <url-del-repositorio> tfi-agente-soporte
+git clone https://github.com/Cgarcilazo/tfi-agente-soporte.git
 cd tfi-agente-soporte
 cp .env.example .env            # completar GEMINI_API_KEY para usar el agente con LLM
 ```
