@@ -90,7 +90,7 @@ sequenceDiagram
 | Backends | `src/soporte_agent/backends/` | `mock`, `mcp` y `sysbrazo` cumplen el mismo contrato `SupportBackend` |
 | Servidor MCP | `src/soporte_agent/mock_server/server.py` | Publica las operaciones de soporte como tools MCP sobre datos sintéticos |
 | API | `src/soporte_agent/api.py` | `POST /conversations`, `GET /conversations/{id}`, `POST /conversations/{id}/decision`, `GET /approvals` (bandeja del operador con filtros por tipo, prioridad, categoría y documento) |
-| UI | `ui/streamlit_app.py` | Vista del cliente y bandeja del operador, con contadores y filtros |
+| UI | `ui/streamlit_app.py`, `ui/validation.py` | Vista del cliente y bandeja del operador, con contadores, filtros y validación de formularios antes de llamar a la API |
 | Evaluación | `evals/` | Dataset de 18 casos, runner y resultados |
 
 ## Correspondencia con sysbrazo

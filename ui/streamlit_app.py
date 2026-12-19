@@ -10,6 +10,8 @@ import os
 import requests
 import streamlit as st
 
+from validation import validate_decision, validate_start
+
 API_URL = os.getenv("API_URL", "http://127.0.0.1:8010").rstrip("/")
 RESOLUTION_LABELS = {
     "falla_masiva": "Falla masiva informada",
@@ -79,14 +81,21 @@ tab_client, tab_operator = st.tabs(["Cliente", "Operador · aprobaciones"])
 
 with tab_client:
     with st.form("start"):
-        message = st.text_area("Contanos qué pasa", "No tengo internet desde ayer a la noche.")
-        document_id = st.text_input("Documento del titular", "1010101010")
-        phone = st.text_input("Teléfono de contacto (opcional)", "")
+        message = st.text_area("Contanos qué pasa *", "No tengo internet desde ayer a la noche.", max_chars=1000)
+        document_id = st.text_input("Documento del titular", "1010101010", max_chars=24,
+                                    help="Necesario para revisar tu conexión. Podés escribirlo con o sin puntos.")
+        phone = st.text_input("Teléfono de contacto (opcional)", "", max_chars=20)
+        st.caption("* Campo obligatorio")
         submitted = st.form_submit_button("Enviar")
     if submitted:
-        body = {"message": message, "document_id": document_id or None, "contact_phone": phone or None}
-        with st.spinner("El agente está revisando tu servicio..."):
-            st.session_state["view"] = api("POST", "/conversations", json=body)
+        form = validate_start(message, document_id, phone)
+        if not form.ok:
+            labels = {"message": "Mensaje", "document_id": "Documento", "contact_phone": "Teléfono"}
+            st.error("Revisá estos campos antes de enviar:\n\n" +
+                     "\n".join(f"- **{labels[field]}:** {error}" for field, error in form.errors.items()))
+        else:
+            with st.spinner("El agente está revisando tu servicio..."):
+                st.session_state["view"] = api("POST", "/conversations", json=form.payload)
 
     view = st.session_state.get("view")
     if view:
@@ -105,7 +114,7 @@ with tab_client:
         show_metrics(view)
 
 with tab_operator:
-    reviewer = st.text_input("Operador", "operador.demo")
+    reviewer = st.text_input("Operador *", "operador.demo", max_chars=80)
     overview = api("GET", "/approvals") or {"total": 0, "items": [], "counts": {}}
     counts = overview["counts"]
     by_tool, by_priority, by_category = (counts.get("por_tipo", {}), counts.get("por_prioridad", {}),
@@ -156,20 +165,25 @@ with tab_operator:
                 show_timeline(detail)
             edited = st.text_area("Argumentos (para modificar)", json.dumps(action["args"], ensure_ascii=False, indent=2),
                                   key=f"args-{action['action_id']}")
-            comment = st.text_input("Comentario", key=f"comment-{action['action_id']}")
+            comment = st.text_input("Comentario (obligatorio para rechazar o aprobar con cambios)",
+                                    key=f"comment-{action['action_id']}", max_chars=500)
             c1, c2, c3 = st.columns(3)
-            decision = None
+            chosen = None
             if c1.button("Aprobar", key=f"ok-{action['action_id']}", type="primary"):
-                decision = {"decision": "approve"}
+                chosen = "approve"
             if c2.button("Aprobar con cambios", key=f"edit-{action['action_id']}"):
-                try:
-                    decision = {"decision": "edit", "args": json.loads(edited)}
-                except json.JSONDecodeError as exc:
-                    st.error(f"JSON inválido: {exc}")
+                chosen = "edit"
             if c3.button("Rechazar", key=f"no-{action['action_id']}"):
-                decision = {"decision": "reject"}
+                chosen = "reject"
+            decision = None
+            if chosen:
+                form = validate_decision(chosen, reviewer, comment, edited, action["args"])
+                if form.ok:
+                    decision = form.payload
+                else:
+                    st.error("No se envió la decisión:\n\n" + "\n".join(f"- {e}" for e in form.errors.values()))
             if decision:
-                payload = {"action_id": action["action_id"], "reviewer": reviewer, "comment": comment or None, **decision}
+                payload = {"action_id": action["action_id"], **decision}
                 with st.spinner("Ejecutando la decisión..."):
                     result = api("POST", f"/conversations/{item['thread_id']}/decision", json=payload)
                 if result:

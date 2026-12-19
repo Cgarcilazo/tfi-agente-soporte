@@ -22,7 +22,7 @@ Preparación: `docker compose up --build` con `GEMINI_API_KEY` en `.env`. Abrir 
 
 ## 4. Calidad y trazabilidad (1 min)
 
-- En la terminal, `pytest -q`: 47 tests en verde.
+- En la terminal, `pytest -q`: 68 tests en verde.
 - Mostrar `evals/results/gemini.md`: 18 casos, task success 100%, intención 100%, selección de tools 100% y HITL respetado 100%, a USD 0,048 en total.
 - Mostrar una traza en `data/runtime/traces/*.jsonl`, o `GET /conversations/{id}` en Swagger: decisión → tool → propuesta → decisión humana → cierre.
 

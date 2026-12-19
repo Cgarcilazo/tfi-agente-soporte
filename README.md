@@ -161,6 +161,10 @@ Con `BACKEND=mock` no hace falta el servidor MCP.
    - La bandeja muestra cuántas acciones hay pendientes por tipo y por prioridad.
    - Se puede filtrar por tipo de acción (reiniciar módem o crear ticket), prioridad, categoría de ticket y documento.
    - El orden es prioridad alta primero y, dentro de cada prioridad, la propuesta más vieja primero.
+
+La UI valida los formularios antes de llamar a la API (`ui/validation.py`):
+- Del lado del cliente, el mensaje es obligatorio. El documento y el teléfono son opcionales, pero si se cargan se limpian y se validan; por ejemplo, `10.101.010-10` se convierte en `1010101010`.
+- Del lado del operador, su nombre es obligatorio y el comentario también, al rechazar o al aprobar con cambios. Los argumentos editados tienen que ser un JSON válido y distinto del original.
 3. De vuelta en **Cliente**, la conversación termina con la resolución `reinicio_modem` y el mensaje final.
 
 **Desde la API:**
@@ -194,7 +198,7 @@ Documentos de prueba (datos sintéticos de [`data/mock/sysbrazo_mock.json`](data
 
 ## 11. Evaluación
 
-**Tests:** 47 tests con pytest, sin API ni red (`PLANNER=scripted`, backend mock):
+**Tests:** 68 tests con pytest, sin API ni red (`PLANNER=scripted`, backend mock):
 
 ```bash
 pytest -q
@@ -205,6 +209,7 @@ pytest -q
 | `tests/test_intent.py` | El clasificador de intención, un mensaje fuera de alcance que no toca la cuenta, la confianza baja y el clasificador caído |
 | `tests/test_tools.py` | Cada tool, la validación de schemas, la política "solo el cliente identificado" y una fuente caída como observación |
 | `tests/test_agent_flow.py` | El recorrido principal con pausa, aprobación, rechazo y edición; una decisión vieja (409); retomar desde el checkpoint en otro proceso; la memoria entre conversaciones; prompt injection; el presupuesto de pasos; la caída del LLM |
+| `tests/test_ui_validation.py` | La validación de formularios de la UI (campos obligatorios, documento y teléfono, comentario obligatorio al rechazar o editar) y su alineación con el contrato de la API |
 | `tests/test_api.py` | El contrato HTTP, los errores 404, 409 y 422, y los filtros y el orden de la bandeja del operador |
 | `tests/test_backends.py` | El protocolo MCP real (servidor en proceso) y el adaptador de sysbrazo (transporte simulado, dry-run, mapeo de `ticket_data`) |
 | `tests/test_eval_dataset.py` | El dataset completo con la política de referencia |
