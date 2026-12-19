@@ -11,6 +11,7 @@ COPY src/ src/
 COPY skills/ skills/
 COPY data/mock/ data/mock/
 COPY ui/ ui/
+COPY .streamlit/ .streamlit/
 COPY evals/ evals/
 COPY tests/ tests/
 
