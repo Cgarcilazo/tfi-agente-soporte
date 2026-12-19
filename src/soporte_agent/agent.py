@@ -1,8 +1,10 @@
 """LangGraph agent loop with Human-in-the-Loop before any action with side effects.
 
-    START → agent ──(tool call)──→ tools ──(read tool)──→ agent
-              │                      └──(side effect)──→ human_review ──→ agent
-              └──(finalizar)──→ finalize → END
+    START → intent_gate ──(fuera_de_alcance)──→ finalize
+                │
+                └──→ agent ──(tool call)──→ tools ──(read tool)──→ agent
+                       │                      └──(side effect)──→ human_review ──→ agent
+                       └──(finalizar)──→ finalize → END
 
 `human_review` pauses with `interrupt()`; the checkpointer keeps the thread so the
 conversation resumes later (even from another process) with `Command(resume=...)`.
@@ -21,6 +23,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 from soporte_agent import tools as tool_registry
 from soporte_agent.backends.base import SupportBackend
+from soporte_agent.intent import OUT_OF_SCOPE_MESSAGE, IntentClassifier, KeywordIntentClassifier
 from soporte_agent.memory import CaseMemory
 from soporte_agent.planners import Planner
 from soporte_agent.skills import Skill
@@ -30,6 +33,7 @@ from soporte_agent.tools import FinalizarArgs, ToolContext, ToolPolicyError
 class AgentState(TypedDict, total=False):
     thread_id: str
     contact_phone: str | None
+    intent: str | None
     messages: list[dict[str, Any]]
     client_id: int | None
     pending_action: dict[str, Any] | None
@@ -58,6 +62,7 @@ class AgentDeps:
     skill: Skill
     memory: CaseMemory
     max_steps: int = 10
+    intent_classifier: IntentClassifier | None = None
 
 
 def _now() -> str:
@@ -72,6 +77,26 @@ def build_graph(deps: AgentDeps, checkpointer: Any):
     def ctx(state: AgentState) -> ToolContext:
         return ToolContext(backend=deps.backend, skill=deps.skill, memory=deps.memory,
                            thread_id=state["thread_id"], contact_phone=state.get("contact_phone"))
+
+    classifier = deps.intent_classifier or KeywordIntentClassifier()
+
+    def intent_gate_node(state: AgentState) -> dict[str, Any]:
+        trace = list(state.get("trace", []))
+        text = next(m["text"] for m in state["messages"] if m["role"] == "user")
+        try:
+            outcome = classifier.classify(text)
+        except Exception as exc:  # classifier down: let the agent decide (its skill also filters)
+            trace.append(_event("intent_error", classifier=classifier.name, error=f"{type(exc).__name__}: {str(exc)[:300]}"))
+            return {"trace": trace, "intent": None, "next": "agent"}
+        result = outcome.result
+        trace.append(_event("intent", classifier=classifier.name, intent=result.intent, accepted=outcome.accepted,
+                            confidence=result.confidence, motivo=result.motivo, latency_ms=outcome.latency_ms,
+                            input_tokens=outcome.input_tokens, output_tokens=outcome.output_tokens,
+                            retries=outcome.retries))
+        if outcome.accepted == "fuera_de_alcance":
+            return {"trace": trace, "intent": outcome.accepted, "resolution": "fuera_de_alcance",
+                    "final_message": OUT_OF_SCOPE_MESSAGE, "next": "finalize"}
+        return {"trace": trace, "intent": outcome.accepted, "next": "agent"}
 
     def agent_node(state: AgentState) -> dict[str, Any]:
         messages, trace = list(state["messages"]), list(state.get("trace", []))
@@ -183,11 +208,13 @@ def build_graph(deps: AgentDeps, checkpointer: Any):
         return {"trace": trace, "status": "completed"}
 
     graph = StateGraph(AgentState)
+    graph.add_node("intent_gate", intent_gate_node)
     graph.add_node("agent", agent_node)
     graph.add_node("tools", tools_node)
     graph.add_node("human_review", human_review_node)
     graph.add_node("finalize", finalize_node)
-    graph.add_edge(START, "agent")
+    graph.add_edge(START, "intent_gate")
+    graph.add_conditional_edges("intent_gate", lambda s: s["next"], {"agent": "agent", "finalize": "finalize"})
     graph.add_conditional_edges("agent", lambda s: s["next"], {"tools": "tools", "agent": "agent", "finalize": "finalize"})
     graph.add_conditional_edges("tools", lambda s: s["next"], {"agent": "agent", "human_review": "human_review"})
     graph.add_edge("human_review", "agent")

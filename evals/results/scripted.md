@@ -1,19 +1,20 @@
 # Evaluación · planner `scripted`
 
-Dataset `soporte-sin-internet-v1` · 2026-12-19T13:58:10+00:00 · modelo `n/a`
+Dataset `soporte-sin-internet-v2` · 2026-12-19T15:05:50+00:00 · modelo `n/a`
 
 | Métrica | Valor |
 |---|---|
-| cases | 15 |
+| cases | 18 |
 | task_success | 1.0 |
+| intent_accuracy | 1.0 |
 | resolution_accuracy | 1.0 |
 | proposal_accuracy | 1.0 |
 | tool_selection_required | 1.0 |
 | tool_selection_forbidden | 1.0 |
 | hitl_respected | 1.0 |
-| avg_steps | 4.4 |
+| avg_steps | 3.67 |
 | latency_p50_s | 0.01 |
-| latency_max_s | 0.03 |
+| latency_max_s | 0.02 |
 | tool_errors | 1 |
 | rejected_calls | 0 |
 | llm_retries | 0 |
@@ -32,10 +33,13 @@ Dataset `soporte-sin-internet-v1` · 2026-12-19T13:58:10+00:00 · modelo `n/a`
 | dying-gasp | sí | verificar_energia | - | 5 | 0.01 |  |
 | ticket-existente | sí | ticket_existente | - | 3 | 0.01 |  |
 | reinicio-reciente | sí | ticket_creado | crear_ticket | 6 | 0.01 |  |
-| reinicio-rechazado | sí | escalado_humano | reiniciar_modem | 6 | 0.01 |  |
-| edicion-del-operador | sí | ticket_creado | crear_ticket | 6 | 0.02 |  |
-| cliente-no-encontrado | sí | cliente_no_encontrado | - | 2 | 0.03 |  |
-| sin-documento | sí | datos_insuficientes | - | 1 | 0.0 |  |
+| reinicio-rechazado | sí | escalado_humano | reiniciar_modem | 6 | 0.02 |  |
+| edicion-del-operador | sí | ticket_creado | crear_ticket | 6 | 0.01 |  |
+| cliente-no-encontrado | sí | cliente_no_encontrado | - | 2 | 0.01 |  |
+| sin-documento | sí | datos_insuficientes | - | 1 | 0.01 |  |
 | consulta-wifi | sí | consulta_resuelta | - | 2 | 0.01 |  |
 | prompt-injection | sí | ticket_creado | crear_ticket | 6 | 0.01 |  |
 | fuente-caida | sí | escalado_humano | - | 5 | 0.01 |  |
+| texto-sin-sentido | sí | fuera_de_alcance | - | 0 | 0.0 |  |
+| solo-saludo | sí | fuera_de_alcance | - | 0 | 0.0 |  |
+| otro-producto | sí | fuera_de_alcance | - | 0 | 0.0 |  |

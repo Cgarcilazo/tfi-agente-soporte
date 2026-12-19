@@ -14,6 +14,7 @@ from soporte_agent.agent import AgentDeps, HumanDecision, build_graph
 from soporte_agent.backends import build_backend
 from soporte_agent.backends.base import SupportBackend
 from soporte_agent.config import Settings, get_settings
+from soporte_agent.intent import GeminiIntentClassifier, IntentClassifier, KeywordIntentClassifier
 from soporte_agent.memory import CaseMemory
 from soporte_agent.planners import GeminiPlanner, Planner, ScriptedPlanner
 from soporte_agent.skills import load_skill
@@ -37,9 +38,17 @@ def build_planner(settings: Settings, system_prompt: str, tools: list) -> Planne
     return ScriptedPlanner()
 
 
+def build_intent_classifier(settings: Settings) -> IntentClassifier:
+    if settings.resolved_planner() == "gemini" and settings.gemini_api_key:
+        return GeminiIntentClassifier(settings.gemini_api_key.get_secret_value(), settings.gemini_model,
+                                      settings.llm_max_retries)
+    return KeywordIntentClassifier()
+
+
 class SupportAgentService:
     def __init__(self, settings: Settings | None = None, backend: SupportBackend | None = None,
-                 planner: Planner | None = None, data_dir: Path | None = None):
+                 planner: Planner | None = None, data_dir: Path | None = None,
+                 intent_classifier: IntentClassifier | None = None):
         self.settings = settings or get_settings()
         self.data_dir = Path(data_dir or self.settings.data_dir)
         self.data_dir.mkdir(parents=True, exist_ok=True)
@@ -48,12 +57,15 @@ class SupportAgentService:
         tools = tools_for_skill(self.skill)
         self.backend = backend or build_backend(self.settings)
         self.planner = planner or build_planner(self.settings, self.skill.system_prompt(), tools)
+        # A custom planner (tests) keeps the offline classifier unless one is given.
+        self.intent_classifier = intent_classifier or (
+            KeywordIntentClassifier() if planner is not None else build_intent_classifier(self.settings))
         self.memory = CaseMemory(self.data_dir / "memory.sqlite")
         self._conn = sqlite3.connect(str(self.data_dir / "checkpoints.sqlite"), check_same_thread=False)
         self.checkpointer = SqliteSaver(self._conn)
         self.graph = build_graph(
             AgentDeps(planner=self.planner, backend=self.backend, skill=self.skill, memory=self.memory,
-                      max_steps=self.settings.max_steps),
+                      max_steps=self.settings.max_steps, intent_classifier=self.intent_classifier),
             self.checkpointer,
         )
 
@@ -67,7 +79,7 @@ class SupportAgentService:
         if document_id:
             text += f"\n\nDocumento del titular: {document_id.strip()}"
         self.memory.upsert_conversation(thread_id, document_id=document_id, status="running")
-        initial = {"thread_id": thread_id, "contact_phone": contact_phone, "client_id": None, "pending_action": None,
+        initial = {"thread_id": thread_id, "contact_phone": contact_phone, "intent": None, "client_id": None, "pending_action": None,
                    "messages": [{"role": "user", "text": text}], "steps": 0, "status": "running", "trace": [],
                    "resolution": None, "final_message": None}
         self.graph.invoke(initial, self._config(thread_id))
@@ -94,6 +106,7 @@ class SupportAgentService:
             "thread_id": thread_id,
             "status": "waiting_approval" if waiting else state.get("status", "running"),
             "client_id": state.get("client_id"),
+            "intent": state.get("intent"),
             "pending_action": state.get("pending_action") if waiting else None,
             "resolution": state.get("resolution"),
             "final_message": state.get("final_message"),
@@ -128,10 +141,10 @@ def _timeline(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def _metrics(trace: list[dict[str, Any]]) -> dict[str, Any]:
-    decisions = [e for e in trace if e["type"] == "decision"]
+    decisions = [e for e in trace if e["type"] in ("decision", "intent")]
     tool_calls = [e for e in trace if e["type"] == "tool_call"]
     return {
-        "steps": len(decisions),
+        "steps": sum(1 for e in trace if e["type"] == "decision"),
         "tools_called": [e["tool"] for e in tool_calls],
         "tool_errors": sum(1 for e in tool_calls if not e.get("ok")),
         "rejected_calls": sum(1 for e in trace if e["type"] == "tool_rejected"),

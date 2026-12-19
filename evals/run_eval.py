@@ -66,6 +66,7 @@ def run_case(case: dict[str, Any], settings: Settings, planner_name: str) -> dic
             "categoria" not in expected_proposal or first["args"].get("categoria") == expected_proposal["categoria"])
 
     checks = {
+        "intent": view.get("intent") == case["expected_intent"],
         "resolution": view["resolution"] in case["expected_resolution"],
         "proposal": proposal_ok,
         "required_tools": set(case["required_tools"]) <= set(decided),
@@ -78,6 +79,7 @@ def run_case(case: dict[str, Any], settings: Settings, planner_name: str) -> dic
         "id": case["id"],
         "success": all(checks.values()),
         "checks": checks,
+        "intent": view.get("intent"),
         "resolution": view["resolution"],
         "proposal": first and {"tool": first["tool"], "args": first["args"]},
         "tools_decided": decided,
@@ -106,6 +108,7 @@ def summarize(results: list[dict[str, Any]]) -> dict[str, Any]:
     return {
         "cases": n,
         "task_success": round(sum(r["success"] for r in results) / n, 3) if n else 0.0,
+        "intent_accuracy": rate("intent"),
         "resolution_accuracy": rate("resolution"),
         "proposal_accuracy": rate("proposal"),
         "tool_selection_required": rate("required_tools"),

@@ -22,6 +22,7 @@ RESOLUTION_LABELS = {
     "consulta_resuelta": "Consulta resuelta",
     "datos_insuficientes": "Faltan datos",
     "escalado_humano": "Derivado a un asesor",
+    "fuera_de_alcance": "Consulta fuera de alcance",
 }
 
 st.set_page_config(page_title="Agente de soporte · Sin internet", layout="wide")
@@ -82,11 +83,13 @@ with tab_client:
         if view["thread_id"]:
             refreshed = api("GET", f"/conversations/{view['thread_id']}")
             view = refreshed or view
-        st.caption(f"Conversación `{view['thread_id']}`")
+        st.caption(f"Conversación `{view['thread_id']}` · intención detectada: **{view.get('intent') or 'sin clasificar'}**")
         show_timeline(view)
         if view["status"] == "waiting_approval":
             action = view["pending_action"]
             st.info(f"El agente propuso **{action['tool']}**. Un operador tiene que aprobarlo (pestaña Operador).")
+        elif view["resolution"] == "fuera_de_alcance":
+            st.warning(view["final_message"])
         elif view["status"] == "completed":
             st.success(f"{RESOLUTION_LABELS.get(view['resolution'], view['resolution'])}: {view['final_message']}")
         show_metrics(view)

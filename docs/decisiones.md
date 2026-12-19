@@ -4,6 +4,15 @@
 
 El problema es un diagnóstico secuencial sobre un solo cliente: identificar, descartar causas administrativas y de red, revisar el equipo y proponer una acción. No hay subtareas independientes que ganen algo corriendo en paralelo ni dominios distintos que pidan contextos aislados. Un supervisor con especialistas agregaría llamadas al LLM, latencia y puntos de falla sin mejorar la decisión. La guía del TFI pide no sumar agentes por complejidad.
 
+## Validar la intención antes de actuar
+
+El primer nodo del grafo (`intent_gate`) clasifica el mensaje en `sin_servicio`, `consulta_soporte` o `fuera_de_alcance` antes de que el agente toque la cuenta. Sin este paso, un texto cualquiera con un documento válido arrancaba el diagnóstico completo: consultaba la cuenta, las fallas y el módem, y podía proponer un reinicio.
+
+- Con Gemini usa structured output con el schema `IntentResult` (intención, confianza, motivo). Sin LLM usa reglas por palabras clave alineadas con la política de referencia.
+- Una confianza menor a 0,6 cuenta como fuera de alcance: ante la duda se le pide al cliente que explique, en lugar de revisar su cuenta.
+- Un mensaje fuera de alcance termina sin llamar a ninguna tool y cuesta una sola llamada corta al LLM.
+- Si el clasificador falla, la conversación sigue al agente (falla abierta). La skill tiene la misma regla de `fuera_de_alcance` como respaldo, y el agente no puede actuar sin aprobación de todas formas.
+
 ## La decisión es del modelo y el control es del código
 
 - El modelo (Gemini) elige qué tool llamar en cada paso, con `function_calling_config.mode = ANY`: cada turno es una tool o `finalizar`. Así la salida siempre es estructurada y el cierre trae una resolución de un enum.

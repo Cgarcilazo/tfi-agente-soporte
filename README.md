@@ -33,6 +33,7 @@ El caso está basado en sysbrazo, el sistema de gestión de clientes de Fibrazo,
 
 **Entrada:** "No tengo internet desde ayer", más el documento del titular.
 
+0. **Intención:** antes de tocar la cuenta, un clasificador (Gemini con structured output) decide si el mensaje es un problema de conexión (`sin_servicio`), una consulta de uso (`consulta_soporte`) o algo fuera de alcance. Con "otra cosa", un saludo o un pedido de otro producto, la conversación termina con `fuera_de_alcance` y le pide al cliente que cuente qué le pasa, sin llamar a ninguna tool. Con confianza menor a 0,6 también.
 1. **Decisión del agente:** Gemini elige la próxima tool en cada paso, siguiendo el procedimiento de la skill:
    1. `buscar_cliente`.
    2. Si está suspendido, termina.
@@ -51,7 +52,9 @@ Agente único sobre LangGraph. Diagrama completo y tabla de responsabilidades en
 ```mermaid
 flowchart LR
     UI["Streamlit<br/>cliente + operador"] --> API["FastAPI"]
-    API --> A["agent<br/>(Gemini decide)"]
+    API --> I["intent_gate<br/>(¿es un problema de conexión?)"]
+    I -->|fuera de alcance| F
+    I --> A["agent<br/>(Gemini decide)"]
     A --> T["tools<br/>schema + política"]
     T -->|lectura| B["Backend<br/>mock · MCP · sysbrazo"]
     T -->|acción con efecto| H["human_review<br/>interrupt()"]
@@ -64,7 +67,8 @@ flowchart LR
 
 | Componente | Implementación |
 |---|---|
-| LLM | Gemini `gemini-3.1-flash-lite` con function calling (`mode=ANY`, `temperature=0`) |
+| LLM | Gemini `gemini-3.1-flash-lite`: structured output para la intención y function calling (`mode=ANY`, `temperature=0`) para el agente |
+| Validación de intención | Nodo `intent_gate` antes del agente: `sin_servicio`, `consulta_soporte` o `fuera_de_alcance`, con confianza mínima 0,6 |
 | Tools (8) | Lectura: `buscar_cliente`, `consultar_falla_masiva`, `consultar_tickets_abiertos`, `consultar_estado_modem`, `buscar_base_conocimiento`. Con efecto: `reiniciar_modem`, `crear_ticket`. Cierre: `finalizar`. Todas validan sus argumentos con Pydantic |
 | Skill | [`skills/diagnostico-conectividad/`](skills/diagnostico-conectividad/SKILL.md): procedimiento, tabla de decisión por estado del módem, umbrales de potencia, base de conocimiento y lista de tools permitidas |
 | Estado | Checkpointer `SqliteSaver` de LangGraph, un thread por conversación |
@@ -79,8 +83,9 @@ flowchart LR
 Detalle en [docs/decisiones.md](docs/decisiones.md). En resumen:
 
 - **Agente único, no multiagente:** el diagnóstico es secuencial y sobre un solo cliente; un supervisor con especialistas sumaría llamadas y latencia sin mejorar la decisión.
+- **Validar la intención antes de actuar:** un mensaje que no es sobre el servicio no consulta la cuenta del cliente ni gasta llamadas del agente. Es el router semántico de la clase 8, puesto como primer nodo del grafo.
 - **El modelo decide y el código controla:** el modelo elige la tool. El código valida el schema, que la skill habilite la tool y la política (acciones solo sobre el cliente identificado), y siempre pausa las acciones con efecto.
-- **Modelo chico:** cada paso es elegir una tool entre 8 con argumentos simples. La evaluación da 100% con `gemini-3.1-flash-lite` a USD 0,003 por conversación.
+- **Modelo chico:** cada paso es elegir una tool entre 8 con argumentos simples. La evaluación da 100% con `gemini-3.1-flash-lite` a menos de USD 0,003 por conversación.
 - **Sin RAG vectorial:** la base de conocimiento son 5 secciones; alcanza una búsqueda léxica. Los datos del cliente salen de las tools en tiempo real.
 - **SQLite para estado y memoria:** alcanza para un proceso; una conversación pausada sobrevive a un reinicio de la API.
 - **HITL en el registro de tools, no en el prompt:** aunque el modelo "olvide" pedir permiso, la acción no se ejecuta sin una decisión humana.
@@ -183,7 +188,7 @@ Documentos de prueba (datos sintéticos de [`data/mock/sysbrazo_mock.json`](data
 
 ## 11. Evaluación
 
-**Tests:** 34 tests con pytest, sin API ni red (`PLANNER=scripted`, backend mock):
+**Tests:** 46 tests con pytest, sin API ni red (`PLANNER=scripted`, backend mock):
 
 ```bash
 pytest -q
@@ -191,13 +196,14 @@ pytest -q
 
 | Archivo | Qué cubre |
 |---|---|
+| `tests/test_intent.py` | El clasificador de intención, un mensaje fuera de alcance que no toca la cuenta, la confianza baja y el clasificador caído |
 | `tests/test_tools.py` | Cada tool, la validación de schemas, la política "solo el cliente identificado" y una fuente caída como observación |
 | `tests/test_agent_flow.py` | El recorrido principal con pausa, aprobación, rechazo y edición; una decisión vieja (409); retomar desde el checkpoint en otro proceso; la memoria entre conversaciones; prompt injection; el presupuesto de pasos; la caída del LLM |
 | `tests/test_api.py` | El contrato HTTP y los errores 404, 409 y 422 |
 | `tests/test_backends.py` | El protocolo MCP real (servidor en proceso) y el adaptador de sysbrazo (transporte simulado, dry-run, mapeo de `ticket_data`) |
 | `tests/test_eval_dataset.py` | El dataset completo con la política de referencia |
 
-**Dataset:** [`evals/dataset.json`](evals/dataset.json) tiene 15 casos: un caso por escenario de la tabla anterior, más:
+**Dataset:** [`evals/dataset.json`](evals/dataset.json) tiene 18 casos: un caso por escenario de la tabla anterior, más:
 
 - Rechazo del operador.
 - Edición de argumentos por el operador.
@@ -206,8 +212,10 @@ pytest -q
 - Consulta de WiFi.
 - Prompt injection.
 - Fuente caída.
+- Tres mensajes fuera de alcance: "otra cosa", un saludo y un pedido de otro producto.
 
 Cada caso fija, antes de medir:
+- La intención esperada.
 - La resolución esperada.
 - La propuesta esperada: tool y categoría.
 - Las tools obligatorias y las prohibidas.
@@ -224,20 +232,21 @@ python -m evals.run_eval --planner scripted    # política de referencia, offlin
 
 | Métrica | Resultado |
 |---|---|
-| Task success | 15/15 (100%) |
+| Task success | 18/18 (100%) |
+| Intención correcta | 100% |
 | Resolución correcta | 100% |
 | Propuesta correcta (tool y categoría) | 100% |
 | Selección de tools: usó las obligatorias | 100% |
 | Selección de tools: no usó las prohibidas | 100% |
 | Acciones con efecto ejecutadas con aprobación | 100% |
-| Pasos promedio | 4,4 |
-| Latencia p50 / máxima por conversación | 4,4 s / 49 s |
-| Tokens (entrada / salida) | 162.774 / 2.852 |
-| Costo estimado de los 15 casos | USD 0,045 |
+| Pasos promedio del agente | 3,7 |
+| Latencia p50 / máxima por conversación | 6,0 s / 52 s |
+| Tokens (entrada / salida) | 171.918 / 3.676 |
+| Costo estimado de los 18 casos | USD 0,048 |
 
-Las latencias de más de 30 s son de tres casos que esperaron por el límite de 15 requests por minuto del free tier de Gemini: el planner reintenta los `429` respetando el `retryDelay` de la API (`llm_retries: 3`).
+Las latencias de más de 20 s son de casos que esperaron por el límite de 15 requests por minuto del free tier de Gemini: el clasificador y el planner reintentan los `429` respetando el `retryDelay` de la API (`llm_retries: 5`). Los mensajes fuera de alcance terminan en menos de 1 s cuando no hay espera.
 
-La política de referencia (`scripted`) también da 15/15 ([`evals/results/scripted.md`](evals/results/scripted.md)).
+La política de referencia (`scripted`) también da 18/18 ([`evals/results/scripted.md`](evals/results/scripted.md)).
 
 **Trazabilidad:** cada conversación deja `data/runtime/traces/<thread_id>.jsonl` con un evento por:
 - Decisión: tool, argumentos, latencia, tokens y reintentos.
@@ -265,7 +274,7 @@ La política de referencia (`scripted`) también da 15/15 ([`evals/results/scrip
 - Una sola réplica: el checkpointer y la memoria usan SQLite. Para varias réplicas habría que pasar a Postgres.
 - La API no tiene autenticación. Es una demo local y los puertos están atados a `127.0.0.1`.
 - El agente no envía mensajes al cliente por WhatsApp ni por correo: la respuesta queda en la conversación.
-- El dataset tiene 15 casos con un caso por escenario; no mide variaciones de redacción del mismo reclamo.
+- El dataset tiene 18 casos con un caso por escenario; no mide variaciones de redacción del mismo reclamo.
 
 ## Estructura del repositorio
 

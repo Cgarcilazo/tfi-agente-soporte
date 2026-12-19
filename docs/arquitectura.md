@@ -10,6 +10,7 @@ flowchart LR
     end
     API["FastAPI<br/>/conversations · /decision"]
     subgraph AG["Agente (LangGraph)"]
+        I["intent_gate<br/>¿es un problema de conexión?"]
         A["agent<br/>Planner decide la próxima tool"]
         T["tools<br/>valida schema + política"]
         H["human_review<br/>interrupt()"]
@@ -30,7 +31,9 @@ flowchart LR
 
     C --> API
     O --> API
-    API --> A
+    API --> I
+    I -->|sin_servicio / consulta_soporte| A
+    I -->|fuera_de_alcance| F
     A <--> LLM
     SK -. instrucciones y tools permitidas .-> A
     A --> T
@@ -58,6 +61,7 @@ sequenceDiagram
 
     Cliente->>API: "No tengo internet" + documento
     API->>Agente: start(thread_id)
+    Agente->>Agente: intent_gate: sin_servicio (si no, termina con fuera_de_alcance)
     Agente->>Tools: buscar_cliente(document_id)
     Tools->>Backend: get_client
     Agente->>Tools: consultar_tickets_abiertos / consultar_falla_masiva
@@ -76,8 +80,9 @@ sequenceDiagram
 
 | Pieza | Archivo | Responsabilidad |
 |---|---|---|
+| Intención | `src/soporte_agent/intent.py` | Clasifica el mensaje antes del agente (Gemini con structured output o reglas offline); lo fuera de alcance termina sin tocar tools |
 | Planner | `src/soporte_agent/planners.py` | `GeminiPlanner` elige la próxima tool con function calling (`mode=ANY`); `ScriptedPlanner` es la misma skill escrita como código, para tests y CI |
-| Grafo | `src/soporte_agent/agent.py` | Nodos `agent`, `tools`, `human_review`, `finalize`; presupuesto de pasos; traza por evento |
+| Grafo | `src/soporte_agent/agent.py` | Nodos `intent_gate`, `agent`, `tools`, `human_review`, `finalize`; presupuesto de pasos; traza por evento |
 | Tools | `src/soporte_agent/tools.py` | 7 tools + `finalizar`, schemas Pydantic, separación lectura / efecto, política "solo el cliente identificado" |
 | Skill | `skills/diagnostico-conectividad/` | Procedimiento, tabla de decisión, umbrales y base de conocimiento; declara qué tools puede usar el agente |
 | Estado | LangGraph + `SqliteSaver` | Estado de cada conversación; permite retomar después de la aprobación, incluso tras reiniciar la API |
@@ -86,7 +91,7 @@ sequenceDiagram
 | Servidor MCP | `src/soporte_agent/mock_server/server.py` | Publica las operaciones de soporte como tools MCP sobre datos sintéticos |
 | API | `src/soporte_agent/api.py` | `POST /conversations`, `GET /conversations/{id}`, `POST /conversations/{id}/decision` |
 | UI | `ui/streamlit_app.py` | Vista del cliente y bandeja del operador |
-| Evaluación | `evals/` | Dataset de 15 casos, runner y resultados |
+| Evaluación | `evals/` | Dataset de 18 casos, runner y resultados |
 
 ## Correspondencia con sysbrazo
 

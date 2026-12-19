@@ -16,13 +16,14 @@ Preparación: `docker compose up --build` con `GEMINI_API_KEY` en `.env`. Abrir 
 
 ## 3. Una decisión distinta del agente (1 min)
 
+- Mensaje "otra cosa" con el documento `1010101010`: el paso de intención lo marca `fuera_de_alcance` y la conversación termina pidiendo que cuente el problema, sin consultar la cuenta.
 - Documento `1040404040` (módem en LOS): el agente **no** propone reiniciar; propone un ticket `sin_potencia_losi` de prioridad alta. En el Operador, **Aprobar con cambios** editando la descripción.
 - Documento `1020202020` (falla masiva en Medellín): informa la falla y la hora estimada, sin proponer ninguna acción.
 
 ## 4. Calidad y trazabilidad (1 min)
 
-- En la terminal, `pytest -q`: 34 tests en verde.
-- Mostrar `evals/results/gemini.md`: 15 casos, task success 100%, selección de tools 100% y HITL respetado 100%, a USD 0,045 en total.
+- En la terminal, `pytest -q`: 46 tests en verde.
+- Mostrar `evals/results/gemini.md`: 18 casos, task success 100%, intención 100%, selección de tools 100% y HITL respetado 100%, a USD 0,048 en total.
 - Mostrar una traza en `data/runtime/traces/*.jsonl`, o `GET /conversations/{id}` en Swagger: decisión → tool → propuesta → decisión humana → cierre.
 
 ## 5. Cierre (20 s)

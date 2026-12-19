@@ -39,7 +39,11 @@ Resolution = Literal[
     "consulta_resuelta",
     "datos_insuficientes",
     "escalado_humano",
+    "fuera_de_alcance",
 ]
+
+# Intent gate before the agent (semantic router).
+Intent = Literal["sin_servicio", "consulta_soporte", "fuera_de_alcance"]
 
 
 class BackendError(RuntimeError):

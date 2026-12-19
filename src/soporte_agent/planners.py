@@ -147,7 +147,7 @@ class ScriptedPlanner:
 RETRY_HINT = re.compile(r"retry in ([\d.]+)s", re.IGNORECASE)
 
 
-def _retry_delay(exc: Exception) -> float | None:
+def retry_delay(exc: Exception) -> float | None:
     text = str(exc)
     if not any(code in text for code in ("429", "RESOURCE_EXHAUSTED", "503", "UNAVAILABLE")):
         return None
@@ -206,7 +206,7 @@ class GeminiPlanner:
                 response = self._client.models.generate_content(model=self.model, contents=contents, config=self._config)
                 break
             except Exception as exc:
-                wait = _retry_delay(exc)
+                wait = retry_delay(exc)
                 if wait is None or retries >= self.max_retries:
                     raise
                 retries += 1
