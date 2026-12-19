@@ -4,6 +4,8 @@ from __future__ import annotations
 import asyncio
 from typing import Any
 
+from pydantic import ValidationError
+
 from soporte_agent.domain import (
     ActionResult,
     BackendError,
@@ -43,27 +45,32 @@ class McpBackend:
         except Exception as exc:  # connection refused, timeout, protocol error
             raise BackendError(f"No se pudo consultar el servidor MCP ({type(exc).__name__}: {exc})") from exc
 
+    @staticmethod
+    def _parse(model, data):
+        try:
+            return model.model_validate(data)
+        except ValidationError as exc:
+            raise BackendError(f"Respuesta del servidor MCP con un formato inesperado: {exc.error_count()} errores") from exc
+
     def get_client(self, document_id: str) -> ClientProfile | None:
         data = self._call("get_client", {"document_id": document_id})
-        return ClientProfile.model_validate(data["client"]) if data.get("found") else None
+        return self._parse(ClientProfile, data.get("client")) if data.get("found") else None
 
     def check_outage(self, client_id: int, contact_phone: str | None = None) -> OutageStatus:
-        return OutageStatus.model_validate(
-            self._call("check_outage", {"client_id": client_id, "contact_phone": contact_phone})
-        )
+        return self._parse(OutageStatus, self._call("check_outage", {"client_id": client_id, "contact_phone": contact_phone}))
 
     def get_modem_status(self, client_id: int) -> ModemStatus:
-        return ModemStatus.model_validate(self._call("get_modem_status", {"client_id": client_id}))
+        return self._parse(ModemStatus, self._call("get_modem_status", {"client_id": client_id}))
 
     def get_open_tickets(self, client_id: int) -> list[Ticket]:
         data = self._call("get_open_tickets", {"client_id": client_id})
-        return [Ticket.model_validate(t) for t in data.get("tickets", [])]
+        return [self._parse(Ticket, t) for t in data.get("tickets", [])]
 
     def restart_modem(self, client_id: int, reason: str) -> ActionResult:
-        return ActionResult.model_validate(self._call("restart_modem", {"client_id": client_id, "reason": reason}))
+        return self._parse(ActionResult, self._call("restart_modem", {"client_id": client_id, "reason": reason}))
 
     def create_ticket(self, client_id: int, category: str, description: str, priority: str) -> ActionResult:
-        return ActionResult.model_validate(self._call(
+        return self._parse(ActionResult, self._call(
             "create_ticket",
             {"client_id": client_id, "category": category, "description": description, "priority": priority},
         ))

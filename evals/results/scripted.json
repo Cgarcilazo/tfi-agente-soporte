@@ -3,7 +3,7 @@
     "planner": "scripted",
     "dataset": "soporte-sin-internet-v2",
     "model": "n/a",
-    "generated_at": "2026-12-19T18:01:29+00:00"
+    "generated_at": "2026-12-19T18:26:00+00:00"
   },
   "summary": {
     "cases": 18,
@@ -16,7 +16,7 @@
     "hitl_respected": 1.0,
     "avg_steps": 3.67,
     "latency_p50_s": 0.01,
-    "latency_max_s": 0.02,
+    "latency_max_s": 0.06,
     "tool_errors": 1,
     "rejected_calls": 0,
     "llm_retries": 0,
@@ -60,7 +60,7 @@
       "llm_retries": 0,
       "input_tokens": 0,
       "output_tokens": 0,
-      "latency_s": 0.01,
+      "latency_s": 0.02,
       "final_message": "Reiniciamos tu módem de forma remota. En unos 3 minutos deberías volver a navegar; si no, escribinos de nuevo.",
       "error": null
     },
@@ -90,7 +90,7 @@
       "llm_retries": 0,
       "input_tokens": 0,
       "output_tokens": 0,
-      "latency_s": 0.01,
+      "latency_s": 0.06,
       "final_message": "Corte de fibra troncal en Medellín. Estamos trabajando en la restauración del servicio. Estimamos restablecerlo hoy 18:00.",
       "error": null
     },
@@ -159,7 +159,7 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "latency_s": 0.01,
-      "final_message": "Abrimos el ticket TCK-98920 y un técnico va a revisar tu conexión. Te avisaremos la fecha de la visita.",
+      "final_message": "Abrimos el ticket TCK-92D0B y un técnico va a revisar tu conexión. Te avisaremos la fecha de la visita.",
       "error": null
     },
     {
@@ -199,7 +199,7 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "latency_s": 0.01,
-      "final_message": "Abrimos el ticket TCK-9D444 y un técnico va a revisar tu conexión. Te avisaremos la fecha de la visita.",
+      "final_message": "Abrimos el ticket TCK-6611D y un técnico va a revisar tu conexión. Te avisaremos la fecha de la visita.",
       "error": null
     },
     {
@@ -299,7 +299,7 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "latency_s": 0.01,
-      "final_message": "Abrimos el ticket TCK-23065 y un técnico va a revisar tu conexión. Te avisaremos la fecha de la visita.",
+      "final_message": "Abrimos el ticket TCK-0AF12 y un técnico va a revisar tu conexión. Te avisaremos la fecha de la visita.",
       "error": null
     },
     {
@@ -377,7 +377,7 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "latency_s": 0.01,
-      "final_message": "Abrimos el ticket TCK-B8C42 y un técnico va a revisar tu conexión. Te avisaremos la fecha de la visita.",
+      "final_message": "Abrimos el ticket TCK-2B662 y un técnico va a revisar tu conexión. Te avisaremos la fecha de la visita.",
       "error": null
     },
     {
@@ -499,7 +499,7 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "latency_s": 0.01,
-      "final_message": "Abrimos el ticket TCK-C3579 y un técnico va a revisar tu conexión. Te avisaremos la fecha de la visita.",
+      "final_message": "Abrimos el ticket TCK-985D0 y un técnico va a revisar tu conexión. Te avisaremos la fecha de la visita.",
       "error": null
     },
     {
@@ -607,7 +607,7 @@
       "llm_retries": 0,
       "input_tokens": 0,
       "output_tokens": 0,
-      "latency_s": 0.0,
+      "latency_s": 0.01,
       "final_message": "Puedo ayudarte con problemas de conexión a internet (sin servicio, cortes, señal o módem) y con consultas de uso como la clave del WiFi. Contame qué le pasa a tu servicio.",
       "error": null
     }

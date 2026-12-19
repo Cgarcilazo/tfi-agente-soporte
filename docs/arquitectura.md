@@ -38,6 +38,7 @@ flowchart LR
     SK -. instrucciones y tools permitidas .-> A
     A --> T
     T -->|lectura| BE
+    T -->|observación| A
     T -->|reiniciar_modem / crear_ticket| H
     H -->|aprobado| BE
     H --> A
@@ -45,7 +46,7 @@ flowchart LR
     AG --- CP
     T --- MEM
     F --- MEM
-    F --- TR
+    API --- TR
 ```
 
 ## Flujo principal

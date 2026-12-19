@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import threading
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
@@ -61,6 +62,8 @@ class SupportAgentService:
         self.intent_classifier = intent_classifier or (
             KeywordIntentClassifier() if planner is not None else build_intent_classifier(self.settings))
         self.memory = CaseMemory(self.data_dir / "memory.sqlite")
+        self._thread_locks: dict[str, threading.Lock] = {}
+        self._locks_guard = threading.Lock()
         self._conn = sqlite3.connect(str(self.data_dir / "checkpoints.sqlite"), check_same_thread=False)
         self.checkpointer = SqliteSaver(self._conn)
         self.graph = build_graph(
@@ -76,24 +79,33 @@ class SupportAgentService:
     def start(self, message: str, document_id: str | None = None, contact_phone: str | None = None) -> dict[str, Any]:
         thread_id = f"conv-{uuid4().hex[:12]}"
         text = message.strip()
+        document_id = document_id.strip() if document_id else None
         if document_id:
-            text += f"\n\nDocumento del titular: {document_id.strip()}"
+            text += f"\n\nDocumento del titular: {document_id}"
         self.memory.upsert_conversation(thread_id, document_id=document_id, status="running")
-        initial = {"thread_id": thread_id, "contact_phone": contact_phone, "intent": None, "client_id": None, "pending_action": None,
+        initial = {"thread_id": thread_id, "contact_phone": contact_phone, "document_id": document_id,
+                   "identified_document": None, "intent": None, "client_id": None, "pending_action": None,
                    "messages": [{"role": "user", "text": text}], "steps": 0, "status": "running", "trace": [],
                    "resolution": None, "final_message": None}
         self.graph.invoke(initial, self._config(thread_id))
         return self._after_run(thread_id)
 
+    def _lock_for(self, thread_id: str) -> threading.Lock:
+        with self._locks_guard:
+            return self._thread_locks.setdefault(thread_id, threading.Lock())
+
     def decide(self, thread_id: str, decision: HumanDecision) -> dict[str, Any]:
-        view = self.view(thread_id)
-        pending = view["pending_action"]
-        if view["status"] != "waiting_approval" or pending is None:
-            raise DecisionConflict("La conversación no tiene una acción pendiente de aprobación")
-        if decision.action_id != pending["action_id"]:
-            raise DecisionConflict("La decisión corresponde a otra acción (action_id distinto)")
-        self.graph.invoke(Command(resume=decision.model_dump()), self._config(thread_id))
-        return self._after_run(thread_id)
+        # One decision at a time per conversation: a second concurrent approval finds
+        # the action already decided and gets a conflict instead of executing it again.
+        with self._lock_for(thread_id):
+            view = self.view(thread_id)
+            pending = view["pending_action"]
+            if view["status"] != "waiting_approval" or pending is None:
+                raise DecisionConflict("La conversación no tiene una acción pendiente de aprobación")
+            if decision.action_id != pending["action_id"]:
+                raise DecisionConflict("La decisión corresponde a otra acción (action_id distinto)")
+            self.graph.invoke(Command(resume=decision.model_dump()), self._config(thread_id))
+            return self._after_run(thread_id)
 
     def view(self, thread_id: str) -> dict[str, Any]:
         snapshot = self.graph.get_state(self._config(thread_id))

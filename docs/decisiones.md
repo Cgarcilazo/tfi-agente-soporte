@@ -32,7 +32,7 @@ La base de conocimiento son 5 secciones cortas. Una búsqueda léxica por secci�
 
 ## Persistencia
 
-- **Estado de ejecución:** checkpointer `SqliteSaver` de LangGraph, un thread por conversación. Una conversación pausada esperando aprobación sobrevive a un reinicio de la API; lo prueba `test_conversation_resumes_from_checkpoint_in_a_new_process`.
+- **Estado de ejecución:** checkpointer `SqliteSaver` de LangGraph, un thread por conversación. Una conversación pausada esperando aprobación sobrevive a un reinicio de la API; lo prueba `test_conversation_resumes_from_checkpoint_in_a_new_service_instance`, que crea otra instancia del servicio sobre los mismos archivos SQLite.
 - **Memoria entre sesiones:** `memory.sqlite` guarda las conversaciones cerradas por cliente. `buscar_cliente` devuelve los últimos 3 casos, así el agente sabe, por ejemplo, que ayer ya se reinició el módem.
 - **Auditoría:** cada decisión humana queda con la acción propuesta, los argumentos finales, quién decidió y el comentario.
 - SQLite es suficiente para un proceso. Con varias réplicas de la API habría que pasar a Postgres (`langgraph-checkpoint-postgres`).
@@ -41,7 +41,8 @@ La base de conocimiento son 5 secciones cortas. Una búsqueda léxica por secci�
 
 - Las acciones con efecto (`reiniciar_modem`, `crear_ticket`) se marcan en el registro de tools y siempre se pausan con `interrupt()`. No depende de que el modelo lo pida.
 - El operador puede aprobar, modificar (los argumentos editados se vuelven a validar y a pasar por la política) o rechazar. Un rechazo vuelve al modelo como observación y la conversación termina en `escalado_humano`.
-- La decisión lleva el `action_id` de la propuesta. Una decisión vieja o repetida responde 409 y no ejecuta nada dos veces.
+- La decisión lleva el `action_id` de la propuesta. Una decisión vieja o repetida responde 409. Las decisiones sobre una misma conversación se procesan de a una (bloqueo por conversación), así que dos aprobaciones simultáneas ejecutan la acción una sola vez (`test_concurrent_decisions_execute_the_action_once`).
+- Si algo falla después de ejecutar la acción (por ejemplo, el backend responde algo inesperado), el error queda como observación (`error_type=error_interno`) y la propuesta se cierra: no queda pendiente para ejecutarse otra vez.
 - El nodo `human_review` no tiene efectos antes del `interrupt()`, porque LangGraph lo vuelve a ejecutar desde el principio al retomar.
 
 ## Integración externa: MCP y API de sysbrazo
@@ -54,6 +55,9 @@ La base de conocimiento son 5 secciones cortas. Una búsqueda léxica por secci�
 
 ## Seguridad
 
-- El texto del cliente es un dato: la skill lo dice y la política lo impone en código. Una inyección que pide reiniciar el módem de otro cliente termina en `tool_rejected`; lo prueban `test_policy_blocks_actions_on_other_clients` y el caso `prompt-injection` del dataset.
+- El texto del cliente es un dato: la skill lo dice y la política lo impone en código.
+  - El documento del formulario es el único que se puede consultar; si no hay formulario, solo el primer documento que se identifique.
+  - Toda tool que recibe `client_id`, de lectura o con efecto, solo acepta el cliente identificado.
+  - Un mensaje que pide actuar sobre otro documento o cliente termina en `tool_rejected` sin llegar al backend. Lo prueban `test_document_in_the_message_does_not_change_the_client`, `test_policy_blocks_lookups_reads_and_actions_on_other_clients` y el caso `prompt-injection` del dataset.
 - No hay credenciales en el repositorio: `.env` está en `.gitignore`, y `.env.example` solo tiene nombres de variables.
 - Los datos del mock son sintéticos.

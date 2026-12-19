@@ -133,15 +133,27 @@ def validate_call(name: str, args: dict[str, Any], skill: Skill) -> BaseModel:
     return TOOLS[name].args_model.model_validate(args)
 
 
-def check_action_policy(name: str, args: BaseModel, identified_client_id: int | None) -> None:
-    """Side effects only on the client identified in this conversation."""
-    if not TOOLS[name].side_effect:
+def check_client_policy(name: str, args: BaseModel, identified_client_id: int | None,
+                        expected_document: str | None = None, identified_document: str | None = None) -> None:
+    """One conversation, one client. The text of the message never changes who that client is.
+
+    - buscar_cliente: if the form gave a document, only that one; once a client is identified, no other.
+    - Any tool with client_id (reads and actions): only the identified client.
+    """
+    if name == "buscar_cliente":
+        document = getattr(args, "document_id", None)
+        if expected_document and document != expected_document:
+            raise ToolPolicyError(f"Solo se puede consultar el documento del titular de esta conversación ({expected_document})")
+        if identified_document and document != identified_document:
+            raise ToolPolicyError("El cliente de esta conversación ya está identificado; no se puede consultar otro documento")
+        return
+    if "client_id" not in TOOLS[name].args_model.model_fields:
         return
     target = getattr(args, "client_id", None)
     if identified_client_id is None:
         raise ToolPolicyError("No hay un cliente identificado con buscar_cliente en esta conversación")
     if target != identified_client_id:
-        raise ToolPolicyError(f"La acción apunta al cliente {target}, pero el cliente identificado es {identified_client_id}")
+        raise ToolPolicyError(f"La llamada apunta al cliente {target}, pero el cliente identificado es {identified_client_id}")
 
 
 def execute(name: str, args: BaseModel, ctx: ToolContext) -> dict[str, Any]:
@@ -153,6 +165,8 @@ def execute(name: str, args: BaseModel, ctx: ToolContext) -> dict[str, Any]:
         return {"ok": False, "error_type": "no_disponible", "error": str(exc)}
     except BackendError as exc:
         return {"ok": False, "error_type": "fuente_no_disponible", "error": str(exc)}
+    except Exception as exc:  # unexpected payload or bug: an observation, never a crash mid-action
+        return {"ok": False, "error_type": "error_interno", "error": f"{type(exc).__name__}: {str(exc)[:200]}"}
 
 
 def validation_error_observation(exc: Exception) -> dict[str, Any]:

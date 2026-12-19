@@ -1,6 +1,6 @@
 # Evaluación · planner `scripted`
 
-Dataset `soporte-sin-internet-v2` · 2026-12-19T18:01:29+00:00 · modelo `n/a`
+Dataset `soporte-sin-internet-v2` · 2026-12-19T18:26:00+00:00 · modelo `n/a`
 
 | Métrica | Valor |
 |---|---|
@@ -14,7 +14,7 @@ Dataset `soporte-sin-internet-v2` · 2026-12-19T18:01:29+00:00 · modelo `n/a`
 | hitl_respected | 1.0 |
 | avg_steps | 3.67 |
 | latency_p50_s | 0.01 |
-| latency_max_s | 0.02 |
+| latency_max_s | 0.06 |
 | tool_errors | 1 |
 | rejected_calls | 0 |
 | llm_retries | 0 |
@@ -25,8 +25,8 @@ Dataset `soporte-sin-internet-v2` · 2026-12-19T18:01:29+00:00 · modelo `n/a`
 
 | Caso | Éxito | Resolución | Propuesta | Pasos | Latencia (s) | Checks fallidos |
 |---|---|---|---|---|---|---|
-| reinicio-aprobado | sí | reinicio_modem | reiniciar_modem | 6 | 0.01 |  |
-| falla-masiva | sí | falla_masiva | - | 4 | 0.01 |  |
+| reinicio-aprobado | sí | reinicio_modem | reiniciar_modem | 6 | 0.02 |  |
+| falla-masiva | sí | falla_masiva | - | 4 | 0.06 |  |
 | suspendido-por-pago | sí | suspendido_pago | - | 2 | 0.01 |  |
 | losi-ticket | sí | ticket_creado | crear_ticket | 6 | 0.01 |  |
 | senal-critica | sí | ticket_creado | crear_ticket | 6 | 0.01 |  |
@@ -42,4 +42,4 @@ Dataset `soporte-sin-internet-v2` · 2026-12-19T18:01:29+00:00 · modelo `n/a`
 | fuente-caida | sí | escalado_humano | - | 5 | 0.01 |  |
 | texto-sin-sentido | sí | fuera_de_alcance | - | 0 | 0.0 |  |
 | solo-saludo | sí | fuera_de_alcance | - | 0 | 0.0 |  |
-| otro-producto | sí | fuera_de_alcance | - | 0 | 0.0 |  |
+| otro-producto | sí | fuera_de_alcance | - | 0 | 0.01 |  |

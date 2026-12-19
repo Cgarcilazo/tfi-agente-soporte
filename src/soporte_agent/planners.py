@@ -40,6 +40,7 @@ class Planner(Protocol):
 # --------------------------------------------------------------------------- scripted
 
 DOCUMENT_RE = re.compile(r"\b(\d{6,12})\b")
+HOLDER_DOCUMENT_RE = re.compile(r"Documento del titular: ([A-Za-z0-9]{5,20})")
 
 
 def _tool_results(messages: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
@@ -85,7 +86,8 @@ class ScriptedPlanner:
                 return _final("consulta_resuelta", hits[0]["contenido"])
             return _final("escalado_humano", "No encontré información sobre tu consulta. Un asesor te va a responder.")
 
-        match = DOCUMENT_RE.search(user_text)
+        # The form document wins over any number written in the message.
+        match = HOLDER_DOCUMENT_RE.search(user_text) or DOCUMENT_RE.search(user_text)
         if "buscar_cliente" not in results:
             if not match:
                 return _final("datos_insuficientes", "Para revisar tu conexión necesito el número de documento del titular del servicio.")

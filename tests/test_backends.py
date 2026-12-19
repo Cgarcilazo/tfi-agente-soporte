@@ -47,6 +47,8 @@ def sysbrazo_transport(requests: list[httpx.Request]) -> httpx.MockTransport:
         if path == "/api/botmaker/client/77/tickets":
             return httpx.Response(200, json={"data": [{"id": 1, "status": "Abierto", "name": "Sin potencia"},
                                                       {"id": 2, "status": "Cerrado", "name": "Viejo"}]})
+        if path == "/api/portal/technical_support/reboot-cpe/77":
+            return httpx.Response(200, json={"success": True})
         if path == "/api/botmaker/technical_support/create-ticket":
             return httpx.Response(200, json={"success": True, "ticket_id": 991})
         return httpx.Response(500)
@@ -102,3 +104,10 @@ def test_sysbrazo_outage_needs_phone_and_server_errors_are_backend_errors():
         adapter.check_outage(77)
     with pytest.raises(BackendError):
         adapter.get_open_tickets(12345)  # the fake transport answers 500
+
+
+def test_sysbrazo_restart_sends_the_portal_bearer_token():
+    requests: list[httpx.Request] = []
+    adapter = make_adapter(requests, portal_token="jwt-de-prueba", allow_writes=True)
+    adapter.restart_modem(77, "sin navegación")
+    assert requests[-1].headers["Authorization"] == "Bearer jwt-de-prueba"

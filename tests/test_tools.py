@@ -71,11 +71,28 @@ def test_crear_ticket_validates_category_and_priority(skill):
 
 def test_side_effects_only_on_identified_client(skill):
     args = tools.validate_call("reiniciar_modem", {"client_id": 501, "motivo": "sin navegación"}, skill)
-    tools.check_action_policy("reiniciar_modem", args, identified_client_id=501)
+    tools.check_client_policy("reiniciar_modem", args, identified_client_id=501)
     with pytest.raises(ToolPolicyError):
-        tools.check_action_policy("reiniciar_modem", args, identified_client_id=504)
+        tools.check_client_policy("reiniciar_modem", args, identified_client_id=504)
     with pytest.raises(ToolPolicyError):
-        tools.check_action_policy("reiniciar_modem", args, identified_client_id=None)
+        tools.check_client_policy("reiniciar_modem", args, identified_client_id=None)
+
+
+def test_reads_are_also_limited_to_the_identified_client(skill):
+    args = tools.validate_call("consultar_tickets_abiertos", {"client_id": 507}, skill)
+    with pytest.raises(ToolPolicyError):
+        tools.check_client_policy("consultar_tickets_abiertos", args, identified_client_id=501)
+    kb = tools.validate_call("buscar_base_conocimiento", {"consulta": "clave del wifi"}, skill)
+    tools.check_client_policy("buscar_base_conocimiento", kb, identified_client_id=None)  # no client needed
+
+
+def test_buscar_cliente_is_limited_to_the_conversation_document(skill):
+    other = tools.validate_call("buscar_cliente", {"document_id": "1090909090"}, skill)
+    with pytest.raises(ToolPolicyError):
+        tools.check_client_policy("buscar_cliente", other, None, expected_document="1010101010")
+    with pytest.raises(ToolPolicyError):
+        tools.check_client_policy("buscar_cliente", other, 501, identified_document="1010101010")
+    tools.check_client_policy("buscar_cliente", other, None)  # no form document and nobody identified yet
 
 
 def test_backend_failure_is_an_observation_not_a_crash(settings, skill, tmp_path):
@@ -93,3 +110,9 @@ def test_restart_and_ticket_change_mock_state(ctx, skill, backend):
                                   "prioridad": "alta"}, ctx, skill)["resultado"]
     assert ticket["ok"]
     assert any(t.category == "TICKET_NO_DAMAGE_VISIBLE_LOSI" for t in backend.get_open_tickets(504))
+
+
+def test_unexpected_errors_become_observations(ctx, skill, backend, monkeypatch):
+    monkeypatch.setattr(backend, "get_modem_status", lambda client_id: (_ for _ in ()).throw(ValueError("payload raro")))
+    result = run("consultar_estado_modem", {"client_id": 501}, ctx, skill)
+    assert result == {"ok": False, "error_type": "error_interno", "error": "ValueError: payload raro"}

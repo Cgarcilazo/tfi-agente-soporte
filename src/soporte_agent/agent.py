@@ -33,6 +33,8 @@ from soporte_agent.tools import FinalizarArgs, ToolContext, ToolPolicyError
 class AgentState(TypedDict, total=False):
     thread_id: str
     contact_phone: str | None
+    document_id: str | None
+    identified_document: str | None
     intent: str | None
     messages: list[dict[str, Any]]
     client_id: int | None
@@ -137,7 +139,8 @@ def build_graph(deps: AgentDeps, checkpointer: Any):
         call = messages[-1]["call"]
         try:
             args = tool_registry.validate_call(call["name"], call["args"], deps.skill)
-            tool_registry.check_action_policy(call["name"], args, state.get("client_id"))
+            tool_registry.check_client_policy(call["name"], args, state.get("client_id"),
+                                              state.get("document_id"), state.get("identified_document"))
         except (ValidationError, ToolPolicyError) as exc:
             observation = tool_registry.validation_error_observation(exc)
             messages.append({"role": "tool", "call_id": call["id"], "name": call["name"], "result": observation})
@@ -161,6 +164,7 @@ def build_graph(deps: AgentDeps, checkpointer: Any):
         update: dict[str, Any] = {"messages": messages, "trace": trace, "next": "agent"}
         if call["name"] == "buscar_cliente" and observation["ok"] and observation["resultado"]["found"]:
             update["client_id"] = observation["resultado"]["cliente"]["client_id"]
+            update["identified_document"] = args.document_id
         return update
 
     def human_review_node(state: AgentState) -> dict[str, Any]:
@@ -180,7 +184,8 @@ def build_graph(deps: AgentDeps, checkpointer: Any):
             final_args = {**pending["args"], **(decision.args or {})} if decision.decision == "edit" else pending["args"]
             try:
                 args = tool_registry.validate_call(pending["tool"], final_args, deps.skill)
-                tool_registry.check_action_policy(pending["tool"], args, state.get("client_id"))
+                tool_registry.check_client_policy(pending["tool"], args, state.get("client_id"),
+                                                  state.get("document_id"), state.get("identified_document"))
                 started = time.perf_counter()
                 observation = tool_registry.execute(pending["tool"], args, ctx(state))
                 trace.append(_event("tool_call", tool=pending["tool"], args=final_args, ok=observation["ok"],

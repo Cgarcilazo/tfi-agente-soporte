@@ -165,7 +165,8 @@ class SysbrazoBackend:
         path = f"/api/portal/technical_support/reboot-cpe/{client_id}"
         if not self.allow_writes:
             return ActionResult(ok=True, detail=f"Simulado (SYSBRAZO_ALLOW_WRITES=false): POST {path}", dry_run=True)
-        response = self._request("POST", path, headers={"Authorization": f"Bearer {self.portal_token}"})
+        # auth=None: the client-level Basic Auth would replace the portal session Bearer token.
+        response = self._request("POST", path, auth=None, headers={"Authorization": f"Bearer {self.portal_token}"})
         if response.status_code >= 400:
             return ActionResult(ok=False, detail=f"sysbrazo rechazó el reinicio ({response.status_code})")
         return ActionResult(ok=True, detail="Reinicio remoto solicitado a sysbrazo.")

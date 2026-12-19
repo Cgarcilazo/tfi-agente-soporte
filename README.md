@@ -103,12 +103,14 @@ flowchart LR
     I --> A["agent<br/>(Gemini decide)"]
     A --> T["tools<br/>schema + política"]
     T -->|lectura| B["Backend<br/>mock · MCP · sysbrazo"]
+    T -->|observación| A
     T -->|acción con efecto| H["human_review<br/>interrupt()"]
     H -->|aprobada| B
     H --> A
     A --> F["finalize"]
     S["Skill diagnostico-conectividad"] -.-> A
-    A --- P[("SQLite<br/>checkpoints + memoria + trazas")]
+    A --- P[("SQLite<br/>checkpoints + memoria")]
+    API --- TR["Trazas JSONL<br/>data/runtime/traces"]
 ```
 
 | Componente | Implementación |
@@ -159,7 +161,7 @@ pip install -e .
 
 ## 8. Configuración
 
-Todas las variables están en [`.env.example`](.env.example), sin secretos.
+Las variables de la aplicación están en [`.env.example`](.env.example), sin secretos.
 
 | Variable | Default | Uso |
 |---|---|---|
@@ -172,6 +174,11 @@ Todas las variables están en [`.env.example`](.env.example), sin secretos.
 | `SYSBRAZO_PORTAL_TOKEN` | vacío | JWT de una sesión de portal del cliente; sin esto, `reiniciar_modem` no está disponible en sysbrazo |
 | `SYSBRAZO_ALLOW_WRITES` | `false` | Con `false`, tickets y reinicios contra sysbrazo se simulan (dry-run) |
 | `MAX_STEPS` | `10` | Presupuesto de pasos por conversación |
+| `LLM_MAX_RETRIES` | `4` | Reintentos ante `429`/`503` de Gemini |
+| `SYSBRAZO_TIMEOUT_SECONDS` | `15` | Timeout de cada request a sysbrazo |
+| `DATA_DIR` | `data/runtime` | Checkpoints, memoria y trazas |
+| `MCP_HOST`, `MCP_PORT` | `127.0.0.1`, `8765` | Dónde escucha el servidor MCP (`python -m soporte_agent.mock_server.server`) |
+| `API_URL` | `http://127.0.0.1:8010` | API que usa la UI de Streamlit |
 
 En Docker Compose, `COMPOSE_PLANNER` y `COMPOSE_BACKEND` eligen planner y backend (por defecto `auto` y `mcp`); `API_PORT` y `UI_PORT` cambian los puertos del host.
 
@@ -186,7 +193,15 @@ docker compose up --build
 - UI: http://localhost:8501
 - API y Swagger: http://localhost:8010/docs
 
-Sin `GEMINI_API_KEY`, el stack corre con la política determinística (`planner: scripted` en `/health`).
+**Sin `GEMINI_API_KEY` no hay decisión agéntica.** El stack corre con la política determinística (`planner: scripted` en `/health`): la misma skill escrita como código, que sigue siempre la misma secuencia. Sirve para probar el recorrido sin costo. Para ver al agente decidir con el LLM hace falta la key (`planner: gemini`).
+
+**Empezar de cero (antes de una demo):** el mock guarda en memoria los reinicios y tickets que se aprueban, y la memoria de casos previos persiste en un volumen. Repetir un caso cambia el resultado (por ejemplo, después de reiniciar el módem de `1010101010`, la siguiente consulta propone un ticket porque el reinicio fue reciente). Para volver al estado inicial:
+
+```bash
+docker compose down -v && docker compose up --build
+```
+
+En modo local: reiniciar el servidor MCP (o la API con `BACKEND=mock`) y borrar `data/runtime/`.
 
 **Local**, en tres terminales:
 
@@ -244,7 +259,7 @@ Documentos de prueba (datos sintéticos de [`data/mock/sysbrazo_mock.json`](data
 
 ## 11. Evaluación
 
-**Tests:** 77 tests con pytest, sin API ni red (`PLANNER=scripted`, backend mock):
+**Tests:** 85 tests con pytest, sin API ni red (`PLANNER=scripted`, backend mock):
 
 ```bash
 pytest -q
@@ -254,13 +269,13 @@ pytest -q
 |---|---|
 | `tests/test_intent.py` | El clasificador de intención, un mensaje fuera de alcance que no toca la cuenta, la confianza baja y el clasificador caído |
 | `tests/test_tools.py` | Cada tool, la validación de schemas, la política "solo el cliente identificado" y una fuente caída como observación |
-| `tests/test_agent_flow.py` | El recorrido principal con pausa, aprobación, rechazo y edición; una decisión vieja (409); retomar desde el checkpoint en otro proceso; la memoria entre conversaciones; prompt injection; el presupuesto de pasos; la caída del LLM |
+| `tests/test_agent_flow.py` | El recorrido principal con pausa, aprobación, rechazo y edición; una decisión vieja (409); dos decisiones simultáneas (se ejecuta una sola); un error después de ejecutar la acción; retomar desde el checkpoint con otra instancia del servicio (como después de reiniciar la API); la memoria entre conversaciones; un documento distinto en el mensaje; prompt injection sobre otro cliente; el presupuesto de pasos; la caída del LLM |
 | `tests/test_ui_validation.py` | La validación de formularios de la UI (campos obligatorios, documento y teléfono, comentario obligatorio al rechazar o editar) y su alineación con el contrato de la API |
 | `tests/test_api.py` | El contrato HTTP, los errores 404, 409 y 422, y los filtros y el orden de la bandeja del operador |
 | `tests/test_backends.py` | El protocolo MCP real (servidor en proceso) y el adaptador de sysbrazo (transporte simulado, dry-run, mapeo de `ticket_data`) |
 | `tests/test_eval_dataset.py` | El dataset completo con la política de referencia |
 
-**Dataset:** [`evals/dataset.json`](evals/dataset.json) tiene 18 casos: un caso por escenario de la tabla anterior, más:
+**Dataset:** [`evals/dataset.json`](evals/dataset.json) tiene 18 casos: uno por cada escenario de la tabla anterior salvo `1090909090`, que se usa en el caso de rechazo (8 casos), más:
 
 - Rechazo del operador.
 - Edición de argumentos por el operador.
@@ -301,13 +316,13 @@ python -m evals.run_eval --planner scripted    # política de referencia, offlin
 | Tokens (entrada / salida) | 171.918 / 3.676 |
 | Costo estimado de los 18 casos | USD 0,048 |
 
-Las latencias de más de 20 s son de casos que esperaron por el límite de 15 requests por minuto del free tier de Gemini: el clasificador y el planner reintentan los `429` respetando el `retryDelay` de la API (`llm_retries: 5`). Los mensajes fuera de alcance terminan en menos de 1 s cuando no hay espera.
+Las latencias de más de 20 s son de casos que esperaron por el límite de 15 requests por minuto del free tier de Gemini: el clasificador y el planner reintentan los `429` respetando el `retryDelay` de la API (`llm_retries: 5`). Los mensajes fuera de alcance no llaman a ninguna tool: hacen una sola llamada corta al LLM (0,6 s en dos de los tres casos; el tercero esperó por el límite de requests).
 
 La política de referencia (`scripted`) también da 18/18 ([`evals/results/scripted.md`](evals/results/scripted.md)).
 
 **Trazabilidad:** cada conversación deja `data/runtime/traces/<thread_id>.jsonl` con un evento por:
 - Decisión: tool, argumentos, latencia, tokens y reintentos.
-- Llamada a tool: resultado, error y backend.
+- Llamada a tool: si salió bien, tipo de error, latencia y backend. El resultado completo queda en la conversación (`GET /conversations/{id}`).
 - Propuesta.
 - Decisión humana.
 - Cierre.
@@ -328,10 +343,10 @@ La política de referencia (`scripted`) también da 18/18 ([`evals/results/scrip
   - Las escrituras están en dry-run por defecto.
   - No se probó el recorrido completo contra datos reales.
 - El estado del módem en sysbrazo no informa el último reinicio, así que la regla "reiniciado hace menos de 60 minutos" solo aplica con el mock.
-- Una sola réplica: el checkpointer y la memoria usan SQLite. Para varias réplicas habría que pasar a Postgres.
+- Una sola réplica: el checkpointer y la memoria usan SQLite, y el bloqueo que impide ejecutar dos decisiones simultáneas es por proceso. Para varias réplicas habría que pasar a Postgres y a un bloqueo compartido.
 - La API no tiene autenticación. Es una demo local y los puertos están atados a `127.0.0.1`.
 - El agente no envía mensajes al cliente por WhatsApp ni por correo: la respuesta queda en la conversación.
-- El dataset tiene 18 casos con un caso por escenario; no mide variaciones de redacción del mismo reclamo.
+- El dataset tiene 18 casos, casi todos con un caso por escenario; no mide variaciones de redacción del mismo reclamo.
 
 ## Estructura del repositorio
 

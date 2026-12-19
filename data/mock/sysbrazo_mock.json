@@ -18,7 +18,7 @@
     {"client_id": 508, "document_id": "1080808080", "full_name": "Hugo Rey", "city": "Barranquilla", "internet_plan": "Fibra 300 Mbps", "internet_status": "Activo", "suspended_days": 0, "balance_days": 20,
      "modem": {"state": "online", "rx_power": {"value": -21.1, "status": "ok"}, "uptime": "18 minutos", "last_reboot_minutes_ago": 18}},
     {"client_id": 509, "document_id": "1090909090", "full_name": "Irene Sol", "city": "Barranquilla", "internet_plan": "Fibra 100 Mbps", "internet_status": "Activo", "suspended_days": 0, "balance_days": 7,
-     "modem": {"state": "online", "rx_power": {"value": -24.2, "status": "warning"}, "uptime": "41 días", "last_reboot_minutes_ago": null}}
+     "modem": {"state": "online", "rx_power": {"value": -25.8, "status": "warning"}, "uptime": "41 días", "last_reboot_minutes_ago": null}}
   ],
   "incidents": [
     {"incident_id": "INC-2207", "type": "manual", "cities": ["Medellín"], "status": "open",
