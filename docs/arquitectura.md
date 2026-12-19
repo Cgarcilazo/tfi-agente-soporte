@@ -89,8 +89,8 @@ sequenceDiagram
 | Memoria | `src/soporte_agent/memory.py` | Casos previos por cliente (los ve `buscar_cliente`) y auditoría de cada decisión humana |
 | Backends | `src/soporte_agent/backends/` | `mock`, `mcp` y `sysbrazo` cumplen el mismo contrato `SupportBackend` |
 | Servidor MCP | `src/soporte_agent/mock_server/server.py` | Publica las operaciones de soporte como tools MCP sobre datos sintéticos |
-| API | `src/soporte_agent/api.py` | `POST /conversations`, `GET /conversations/{id}`, `POST /conversations/{id}/decision` |
-| UI | `ui/streamlit_app.py` | Vista del cliente y bandeja del operador |
+| API | `src/soporte_agent/api.py` | `POST /conversations`, `GET /conversations/{id}`, `POST /conversations/{id}/decision`, `GET /approvals` (bandeja del operador con filtros por tipo, prioridad, categoría y documento) |
+| UI | `ui/streamlit_app.py` | Vista del cliente y bandeja del operador, con contadores y filtros |
 | Evaluación | `evals/` | Dataset de 18 casos, runner y resultados |
 
 ## Correspondencia con sysbrazo

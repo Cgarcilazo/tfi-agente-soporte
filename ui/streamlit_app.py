@@ -25,6 +25,16 @@ RESOLUTION_LABELS = {
     "fuera_de_alcance": "Consulta fuera de alcance",
 }
 
+TOOL_LABELS = {"reiniciar_modem": "Reiniciar módem", "crear_ticket": "Crear ticket"}
+PRIORITY_LABELS = {"alta": "Alta", "media": "Media", "baja": "Baja"}
+CATEGORY_LABELS = {
+    "sin_navegacion": "Sin navegación",
+    "sin_potencia_losi": "Sin potencia (LOSI)",
+    "senal_degradada": "Señal degradada",
+    "corte_drop_externo": "Corte de drop externo",
+    "corte_drop_interno": "Corte de drop interno",
+}
+
 st.set_page_config(page_title="Agente de soporte · Sin internet", layout="wide")
 
 
@@ -96,19 +106,51 @@ with tab_client:
 
 with tab_operator:
     reviewer = st.text_input("Operador", "operador.demo")
+    overview = api("GET", "/approvals") or {"total": 0, "items": [], "counts": {}}
+    counts = overview["counts"]
+    by_tool, by_priority, by_category = (counts.get("por_tipo", {}), counts.get("por_prioridad", {}),
+                                         counts.get("por_categoria", {}))
+
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("Pendientes", overview["total"])
+    m2.metric("Prioridad alta", by_priority.get("alta", 0))
+    m3.metric("Reinicios de módem", by_tool.get("reiniciar_modem", 0))
+    m4.metric("Tickets", by_tool.get("crear_ticket", 0))
+
+    f1, f2, f3 = st.columns([2, 2, 1])
+    tools = f1.pills("Tipo de acción", list(TOOL_LABELS), selection_mode="multi", key="f-tool",
+                     format_func=lambda k: f"{TOOL_LABELS[k]} ({by_tool.get(k, 0)})")
+    priorities = f2.pills("Prioridad", list(PRIORITY_LABELS), selection_mode="multi", key="f-prio",
+                          format_func=lambda k: f"{PRIORITY_LABELS[k]} ({by_priority.get(k, 0)})")
+    document_filter = f3.text_input("Documento", key="f-doc", placeholder="Ej.: 1040")
+    categories = []
+    if not tools or "crear_ticket" in tools:
+        categories = st.pills("Categoría de ticket", list(CATEGORY_LABELS), selection_mode="multi", key="f-cat",
+                              format_func=lambda k: f"{CATEGORY_LABELS[k]} ({by_category.get(k, 0)})")
     if st.button("Actualizar"):
         st.rerun()
-    pending = api("GET", "/conversations", params={"status": "waiting_approval"}) or []
-    if not pending:
+
+    params = {"tool": tools or None, "prioridad": priorities or None, "categoria": categories or None,
+              "document_id": document_filter.strip() or None}
+    queue = api("GET", "/approvals", params={k: v for k, v in params.items() if v}) or {"items": []}
+    if not overview["total"]:
         st.write("No hay acciones pendientes de aprobación.")
-    for conv in pending:
-        detail = api("GET", f"/conversations/{conv['thread_id']}")
+    elif not queue["items"]:
+        st.write("Ninguna acción pendiente coincide con los filtros.")
+    else:
+        st.caption(f"Mostrando {len(queue['items'])} de {overview['total']} · ordenadas por prioridad y antigüedad")
+
+    for item in queue["items"]:
+        detail = api("GET", f"/conversations/{item['thread_id']}")
         if not detail or not detail["pending_action"]:
             continue
         action = detail["pending_action"]
         with st.container(border=True):
-            st.subheader(f"{action['tool']} · documento {conv['document_id'] or '-'}")
-            st.caption(f"{conv['thread_id']} · {action['action_id']} · propuesta {action['proposed_at']}")
+            title = f"{TOOL_LABELS[item['tool']]} · prioridad {item['prioridad']} · documento {item['document_id'] or '-'}"
+            st.subheader(title)
+            category = CATEGORY_LABELS.get(item["categoria"], "") if item["categoria"] else ""
+            st.caption(" · ".join(x for x in [category, item["thread_id"], action["action_id"],
+                                                f"propuesta {action['proposed_at']}"] if x))
             st.json(action["args"])
             with st.expander("Evidencia que juntó el agente"):
                 show_timeline(detail)
@@ -129,7 +171,7 @@ with tab_operator:
             if decision:
                 payload = {"action_id": action["action_id"], "reviewer": reviewer, "comment": comment or None, **decision}
                 with st.spinner("Ejecutando la decisión..."):
-                    result = api("POST", f"/conversations/{conv['thread_id']}/decision", json=payload)
+                    result = api("POST", f"/conversations/{item['thread_id']}/decision", json=payload)
                 if result:
                     st.success(f"Resultado: {RESOLUTION_LABELS.get(result['resolution'], result['resolution'])}")
                     st.rerun()

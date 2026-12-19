@@ -127,6 +127,58 @@ class SupportAgentService:
     def pending(self) -> list[dict[str, Any]]:
         return self.memory.conversations(status="waiting_approval")
 
+    def pending_approvals(self, tools: list[str] | None = None, priorities: list[str] | None = None,
+                          categories: list[str] | None = None, document_id: str | None = None) -> dict[str, Any]:
+        """Operator queue: pending actions with filters, counts before filtering, and priority order."""
+        items = []
+        for conv in self.pending():
+            try:
+                view = self.view(conv["thread_id"])
+            except ConversationNotFound:
+                continue
+            action = view["pending_action"]
+            if not action:
+                continue
+            args = action["args"]
+            items.append({
+                "thread_id": conv["thread_id"],
+                "document_id": conv["document_id"],
+                "client_id": view["client_id"],
+                "action_id": action["action_id"],
+                "tool": action["tool"],
+                "categoria": args.get("categoria"),
+                "prioridad": args.get("prioridad") or DEFAULT_PRIORITY.get(action["tool"], "media"),
+                "args": args,
+                "proposed_at": action["proposed_at"],
+            })
+
+        counts = {
+            "por_tipo": _count(items, "tool"),
+            "por_prioridad": _count(items, "prioridad"),
+            "por_categoria": _count([i for i in items if i["categoria"]], "categoria"),
+        }
+        filtered = [
+            i for i in items
+            if (not tools or i["tool"] in tools)
+            and (not priorities or i["prioridad"] in priorities)
+            and (not categories or i["categoria"] in categories)
+            and (not document_id or (i["document_id"] or "").startswith(document_id))
+        ]
+        filtered.sort(key=lambda i: (PRIORITY_RANK.get(i["prioridad"], 1), i["proposed_at"]))
+        return {"total": len(items), "items": filtered, "counts": counts}
+
+
+# Restarts have no priority argument: they are quick, reversible actions and rank as "media".
+DEFAULT_PRIORITY = {"reiniciar_modem": "media"}
+PRIORITY_RANK = {"alta": 0, "media": 1, "baja": 2}
+
+
+def _count(items: list[dict[str, Any]], key: str) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for item in items:
+        counts[item[key]] = counts.get(item[key], 0) + 1
+    return counts
+
 
 def _timeline(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
     rows = []

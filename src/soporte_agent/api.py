@@ -2,13 +2,14 @@
 from __future__ import annotations
 
 from functools import lru_cache
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from soporte_agent import __version__
 from soporte_agent.agent import HumanDecision
+from soporte_agent.domain import TicketCategory
 from soporte_agent.service import ConversationNotFound, DecisionConflict, SupportAgentService
 
 app = FastAPI(
@@ -45,6 +46,18 @@ def start_conversation(body: StartRequest, service: SupportAgentService = Depend
 def list_conversations(status: str | None = Query(default=None, pattern="^(running|waiting_approval|completed)$"),
                        service: SupportAgentService = Depends(get_service)) -> list[dict[str, Any]]:
     return service.memory.conversations(status=status)
+
+
+@app.get("/approvals")
+def pending_approvals(
+    tool: list[Literal["reiniciar_modem", "crear_ticket"]] | None = Query(default=None, description="Tipo de acción"),
+    prioridad: list[Literal["alta", "media", "baja"]] | None = Query(default=None),
+    categoria: list[TicketCategory] | None = Query(default=None, description="Categoría de ticket"),
+    document_id: str | None = Query(default=None, pattern=r"^[A-Za-z0-9]{1,20}$", description="Prefijo del documento"),
+    service: SupportAgentService = Depends(get_service),
+) -> dict[str, Any]:
+    """Bandeja del operador: acciones pendientes, filtradas y ordenadas por prioridad y antigüedad."""
+    return service.pending_approvals(tool, prioridad, categoria, document_id)
 
 
 @app.get("/conversations/{thread_id}")

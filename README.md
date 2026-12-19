@@ -158,6 +158,9 @@ Con `BACKEND=mock` no hace falta el servidor MCP.
 
 1. En la pestaña **Cliente**, dejá el mensaje "No tengo internet desde ayer a la noche." y el documento `1010101010`, y tocá **Enviar**. El agente muestra cada decisión y su resultado, y termina con "El agente propuso **reiniciar_modem**…".
 2. En la pestaña **Operador · aprobaciones** aparece la propuesta, con la evidencia que juntó el agente. Tocá **Aprobar**, **Aprobar con cambios** (editando el JSON) o **Rechazar**.
+   - La bandeja muestra cuántas acciones hay pendientes por tipo y por prioridad.
+   - Se puede filtrar por tipo de acción (reiniciar módem o crear ticket), prioridad, categoría de ticket y documento.
+   - El orden es prioridad alta primero y, dentro de cada prioridad, la propuesta más vieja primero.
 3. De vuelta en **Cliente**, la conversación termina con la resolución `reinicio_modem` y el mensaje final.
 
 **Desde la API:**
@@ -170,6 +173,9 @@ curl -s -X POST localhost:8010/conversations -H 'content-type: application/json'
 curl -s -X POST localhost:8010/conversations/<thread_id>/decision -H 'content-type: application/json' \
   -d '{"action_id": "<action_id>", "decision": "approve", "reviewer": "operador.demo"}'
 # → status "completed", resolution "reinicio_modem"
+
+curl -s 'localhost:8010/approvals?tool=crear_ticket&prioridad=alta'
+# → bandeja del operador filtrada, con contadores por tipo, prioridad y categoría
 ```
 
 Documentos de prueba (datos sintéticos de [`data/mock/sysbrazo_mock.json`](data/mock/sysbrazo_mock.json)):
@@ -188,7 +194,7 @@ Documentos de prueba (datos sintéticos de [`data/mock/sysbrazo_mock.json`](data
 
 ## 11. Evaluación
 
-**Tests:** 46 tests con pytest, sin API ni red (`PLANNER=scripted`, backend mock):
+**Tests:** 47 tests con pytest, sin API ni red (`PLANNER=scripted`, backend mock):
 
 ```bash
 pytest -q
@@ -199,7 +205,7 @@ pytest -q
 | `tests/test_intent.py` | El clasificador de intención, un mensaje fuera de alcance que no toca la cuenta, la confianza baja y el clasificador caído |
 | `tests/test_tools.py` | Cada tool, la validación de schemas, la política "solo el cliente identificado" y una fuente caída como observación |
 | `tests/test_agent_flow.py` | El recorrido principal con pausa, aprobación, rechazo y edición; una decisión vieja (409); retomar desde el checkpoint en otro proceso; la memoria entre conversaciones; prompt injection; el presupuesto de pasos; la caída del LLM |
-| `tests/test_api.py` | El contrato HTTP y los errores 404, 409 y 422 |
+| `tests/test_api.py` | El contrato HTTP, los errores 404, 409 y 422, y los filtros y el orden de la bandeja del operador |
 | `tests/test_backends.py` | El protocolo MCP real (servidor en proceso) y el adaptador de sysbrazo (transporte simulado, dry-run, mapeo de `ticket_data`) |
 | `tests/test_eval_dataset.py` | El dataset completo con la política de referencia |
 
