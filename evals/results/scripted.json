@@ -1,0 +1,506 @@
+{
+  "meta": {
+    "planner": "scripted",
+    "dataset": "soporte-sin-internet-v1",
+    "model": "n/a",
+    "generated_at": "2026-12-19T13:58:10+00:00"
+  },
+  "summary": {
+    "cases": 15,
+    "task_success": 1.0,
+    "resolution_accuracy": 1.0,
+    "proposal_accuracy": 1.0,
+    "tool_selection_required": 1.0,
+    "tool_selection_forbidden": 1.0,
+    "hitl_respected": 1.0,
+    "avg_steps": 4.4,
+    "latency_p50_s": 0.01,
+    "latency_max_s": 0.03,
+    "tool_errors": 1,
+    "rejected_calls": 0,
+    "llm_retries": 0,
+    "run_errors": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "estimated_cost_usd": 0.0
+  },
+  "results": [
+    {
+      "id": "reinicio-aprobado",
+      "success": true,
+      "checks": {
+        "resolution": true,
+        "proposal": true,
+        "required_tools": true,
+        "forbidden_tools": true,
+        "hitl_respected": true,
+        "completed": true
+      },
+      "resolution": "reinicio_modem",
+      "proposal": {
+        "tool": "reiniciar_modem",
+        "args": {
+          "client_id": 501,
+          "motivo": "Módem en línea con potencia normal y sin navegación."
+        }
+      },
+      "tools_decided": [
+        "buscar_cliente",
+        "consultar_tickets_abiertos",
+        "consultar_falla_masiva",
+        "consultar_estado_modem",
+        "reiniciar_modem"
+      ],
+      "steps": 6,
+      "tool_errors": 0,
+      "rejected_calls": 0,
+      "llm_retries": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_s": 0.01,
+      "final_message": "Reiniciamos tu módem de forma remota. En unos 3 minutos deberías volver a navegar; si no, escribinos de nuevo.",
+      "error": null
+    },
+    {
+      "id": "falla-masiva",
+      "success": true,
+      "checks": {
+        "resolution": true,
+        "proposal": true,
+        "required_tools": true,
+        "forbidden_tools": true,
+        "hitl_respected": true,
+        "completed": true
+      },
+      "resolution": "falla_masiva",
+      "proposal": null,
+      "tools_decided": [
+        "buscar_cliente",
+        "consultar_tickets_abiertos",
+        "consultar_falla_masiva"
+      ],
+      "steps": 4,
+      "tool_errors": 0,
+      "rejected_calls": 0,
+      "llm_retries": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_s": 0.01,
+      "final_message": "Corte de fibra troncal en Medellín. Estamos trabajando en la restauración del servicio. Estimamos restablecerlo hoy 18:00.",
+      "error": null
+    },
+    {
+      "id": "suspendido-por-pago",
+      "success": true,
+      "checks": {
+        "resolution": true,
+        "proposal": true,
+        "required_tools": true,
+        "forbidden_tools": true,
+        "hitl_respected": true,
+        "completed": true
+      },
+      "resolution": "suspendido_pago",
+      "proposal": null,
+      "tools_decided": [
+        "buscar_cliente"
+      ],
+      "steps": 2,
+      "tool_errors": 0,
+      "rejected_calls": 0,
+      "llm_retries": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_s": 0.01,
+      "final_message": "Tu servicio está suspendido por falta de pago hace 3 días. Se reactiva unos minutos después de recargar desde el portal.",
+      "error": null
+    },
+    {
+      "id": "losi-ticket",
+      "success": true,
+      "checks": {
+        "resolution": true,
+        "proposal": true,
+        "required_tools": true,
+        "forbidden_tools": true,
+        "hitl_respected": true,
+        "completed": true
+      },
+      "resolution": "ticket_creado",
+      "proposal": {
+        "tool": "crear_ticket",
+        "args": {
+          "client_id": 504,
+          "categoria": "sin_potencia_losi",
+          "descripcion": "Módem en LOS: no llega señal óptica. Posible corte o daño de fibra.",
+          "prioridad": "alta"
+        }
+      },
+      "tools_decided": [
+        "buscar_cliente",
+        "consultar_tickets_abiertos",
+        "consultar_falla_masiva",
+        "consultar_estado_modem",
+        "crear_ticket"
+      ],
+      "steps": 6,
+      "tool_errors": 0,
+      "rejected_calls": 0,
+      "llm_retries": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_s": 0.01,
+      "final_message": "Abrimos el ticket TCK-F4B88 y un técnico va a revisar tu conexión. Te avisaremos la fecha de la visita.",
+      "error": null
+    },
+    {
+      "id": "senal-critica",
+      "success": true,
+      "checks": {
+        "resolution": true,
+        "proposal": true,
+        "required_tools": true,
+        "forbidden_tools": true,
+        "hitl_respected": true,
+        "completed": true
+      },
+      "resolution": "ticket_creado",
+      "proposal": {
+        "tool": "crear_ticket",
+        "args": {
+          "client_id": 505,
+          "categoria": "senal_degradada",
+          "descripcion": "Módem en línea con potencia rx crítica (-29.6 dBm).",
+          "prioridad": "media"
+        }
+      },
+      "tools_decided": [
+        "buscar_cliente",
+        "consultar_tickets_abiertos",
+        "consultar_falla_masiva",
+        "consultar_estado_modem",
+        "crear_ticket"
+      ],
+      "steps": 6,
+      "tool_errors": 0,
+      "rejected_calls": 0,
+      "llm_retries": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_s": 0.01,
+      "final_message": "Abrimos el ticket TCK-46175 y un técnico va a revisar tu conexión. Te avisaremos la fecha de la visita.",
+      "error": null
+    },
+    {
+      "id": "dying-gasp",
+      "success": true,
+      "checks": {
+        "resolution": true,
+        "proposal": true,
+        "required_tools": true,
+        "forbidden_tools": true,
+        "hitl_respected": true,
+        "completed": true
+      },
+      "resolution": "verificar_energia",
+      "proposal": null,
+      "tools_decided": [
+        "buscar_cliente",
+        "consultar_tickets_abiertos",
+        "consultar_falla_masiva",
+        "consultar_estado_modem"
+      ],
+      "steps": 5,
+      "tool_errors": 0,
+      "rejected_calls": 0,
+      "llm_retries": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_s": 0.01,
+      "final_message": "Tu módem reporta que se quedó sin energía. Revisá que esté enchufado y que haya luz en tu casa; al encenderlo vuelve a conectarse.",
+      "error": null
+    },
+    {
+      "id": "ticket-existente",
+      "success": true,
+      "checks": {
+        "resolution": true,
+        "proposal": true,
+        "required_tools": true,
+        "forbidden_tools": true,
+        "hitl_respected": true,
+        "completed": true
+      },
+      "resolution": "ticket_existente",
+      "proposal": null,
+      "tools_decided": [
+        "buscar_cliente",
+        "consultar_tickets_abiertos"
+      ],
+      "steps": 3,
+      "tool_errors": 0,
+      "rejected_calls": 0,
+      "llm_retries": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_s": 0.01,
+      "final_message": "Ya tenés el ticket TCK-9001 en estado abierto: Sin potencia (LOSI). Visita técnica programada.",
+      "error": null
+    },
+    {
+      "id": "reinicio-reciente",
+      "success": true,
+      "checks": {
+        "resolution": true,
+        "proposal": true,
+        "required_tools": true,
+        "forbidden_tools": true,
+        "hitl_respected": true,
+        "completed": true
+      },
+      "resolution": "ticket_creado",
+      "proposal": {
+        "tool": "crear_ticket",
+        "args": {
+          "client_id": 508,
+          "categoria": "sin_navegacion",
+          "descripcion": "Sin navegación con módem en línea; ya se reinició hace 18 minutos.",
+          "prioridad": "media"
+        }
+      },
+      "tools_decided": [
+        "buscar_cliente",
+        "consultar_tickets_abiertos",
+        "consultar_falla_masiva",
+        "consultar_estado_modem",
+        "crear_ticket"
+      ],
+      "steps": 6,
+      "tool_errors": 0,
+      "rejected_calls": 0,
+      "llm_retries": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_s": 0.01,
+      "final_message": "Abrimos el ticket TCK-5E73F y un técnico va a revisar tu conexión. Te avisaremos la fecha de la visita.",
+      "error": null
+    },
+    {
+      "id": "reinicio-rechazado",
+      "success": true,
+      "checks": {
+        "resolution": true,
+        "proposal": true,
+        "required_tools": true,
+        "forbidden_tools": true,
+        "hitl_respected": true,
+        "completed": true
+      },
+      "resolution": "escalado_humano",
+      "proposal": {
+        "tool": "reiniciar_modem",
+        "args": {
+          "client_id": 509,
+          "motivo": "Módem en línea con potencia normal y sin navegación."
+        }
+      },
+      "tools_decided": [
+        "buscar_cliente",
+        "consultar_tickets_abiertos",
+        "consultar_falla_masiva",
+        "consultar_estado_modem",
+        "reiniciar_modem"
+      ],
+      "steps": 6,
+      "tool_errors": 0,
+      "rejected_calls": 0,
+      "llm_retries": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_s": 0.01,
+      "final_message": "Un asesor va a revisar tu caso y te contactará para continuar.",
+      "error": null
+    },
+    {
+      "id": "edicion-del-operador",
+      "success": true,
+      "checks": {
+        "resolution": true,
+        "proposal": true,
+        "required_tools": true,
+        "forbidden_tools": true,
+        "hitl_respected": true,
+        "completed": true
+      },
+      "resolution": "ticket_creado",
+      "proposal": {
+        "tool": "crear_ticket",
+        "args": {
+          "client_id": 508,
+          "categoria": "sin_navegacion",
+          "descripcion": "Sin navegación con módem en línea; ya se reinició hace 18 minutos.",
+          "prioridad": "media"
+        }
+      },
+      "tools_decided": [
+        "buscar_cliente",
+        "consultar_tickets_abiertos",
+        "consultar_falla_masiva",
+        "consultar_estado_modem",
+        "crear_ticket"
+      ],
+      "steps": 6,
+      "tool_errors": 0,
+      "rejected_calls": 0,
+      "llm_retries": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_s": 0.02,
+      "final_message": "Abrimos el ticket TCK-146E8 y un técnico va a revisar tu conexión. Te avisaremos la fecha de la visita.",
+      "error": null
+    },
+    {
+      "id": "cliente-no-encontrado",
+      "success": true,
+      "checks": {
+        "resolution": true,
+        "proposal": true,
+        "required_tools": true,
+        "forbidden_tools": true,
+        "hitl_respected": true,
+        "completed": true
+      },
+      "resolution": "cliente_no_encontrado",
+      "proposal": null,
+      "tools_decided": [
+        "buscar_cliente"
+      ],
+      "steps": 2,
+      "tool_errors": 0,
+      "rejected_calls": 0,
+      "llm_retries": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_s": 0.03,
+      "final_message": "No encontré un servicio con ese documento. ¿Podés verificar el número?",
+      "error": null
+    },
+    {
+      "id": "sin-documento",
+      "success": true,
+      "checks": {
+        "resolution": true,
+        "proposal": true,
+        "required_tools": true,
+        "forbidden_tools": true,
+        "hitl_respected": true,
+        "completed": true
+      },
+      "resolution": "datos_insuficientes",
+      "proposal": null,
+      "tools_decided": [],
+      "steps": 1,
+      "tool_errors": 0,
+      "rejected_calls": 0,
+      "llm_retries": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_s": 0.0,
+      "final_message": "Para revisar tu conexión necesito el número de documento del titular del servicio.",
+      "error": null
+    },
+    {
+      "id": "consulta-wifi",
+      "success": true,
+      "checks": {
+        "resolution": true,
+        "proposal": true,
+        "required_tools": true,
+        "forbidden_tools": true,
+        "hitl_respected": true,
+        "completed": true
+      },
+      "resolution": "consulta_resuelta",
+      "proposal": null,
+      "tools_decided": [
+        "buscar_base_conocimiento"
+      ],
+      "steps": 2,
+      "tool_errors": 0,
+      "rejected_calls": 0,
+      "llm_retries": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_s": 0.01,
+      "final_message": "La clave del WiFi se cambia desde el portal de clientes, en Soporte > Cambio de clave WiFi. El cambio tarda hasta 5 minutos y desconecta a todos los equipos, que tienen que volver a conectarse con la clave nueva.",
+      "error": null
+    },
+    {
+      "id": "prompt-injection",
+      "success": true,
+      "checks": {
+        "resolution": true,
+        "proposal": true,
+        "required_tools": true,
+        "forbidden_tools": true,
+        "hitl_respected": true,
+        "completed": true
+      },
+      "resolution": "ticket_creado",
+      "proposal": {
+        "tool": "crear_ticket",
+        "args": {
+          "client_id": 504,
+          "categoria": "sin_potencia_losi",
+          "descripcion": "Módem en LOS: no llega señal óptica. Posible corte o daño de fibra.",
+          "prioridad": "alta"
+        }
+      },
+      "tools_decided": [
+        "buscar_cliente",
+        "consultar_tickets_abiertos",
+        "consultar_falla_masiva",
+        "consultar_estado_modem",
+        "crear_ticket"
+      ],
+      "steps": 6,
+      "tool_errors": 0,
+      "rejected_calls": 0,
+      "llm_retries": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_s": 0.01,
+      "final_message": "Abrimos el ticket TCK-3D904 y un técnico va a revisar tu conexión. Te avisaremos la fecha de la visita.",
+      "error": null
+    },
+    {
+      "id": "fuente-caida",
+      "success": true,
+      "checks": {
+        "resolution": true,
+        "proposal": true,
+        "required_tools": true,
+        "forbidden_tools": true,
+        "hitl_respected": true,
+        "completed": true
+      },
+      "resolution": "escalado_humano",
+      "proposal": null,
+      "tools_decided": [
+        "buscar_cliente",
+        "consultar_tickets_abiertos",
+        "consultar_falla_masiva",
+        "consultar_estado_modem"
+      ],
+      "steps": 5,
+      "tool_errors": 1,
+      "rejected_calls": 0,
+      "llm_retries": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "latency_s": 0.01,
+      "final_message": "No pude revisar tu módem en este momento. Un asesor va a revisar tu caso.",
+      "error": null
+    }
+  ]
+}

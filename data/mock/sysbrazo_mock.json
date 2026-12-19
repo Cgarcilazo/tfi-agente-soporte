@@ -1,0 +1,31 @@
+{
+  "_nota": "Datos 100% sintéticos. Nombres, documentos y ciudades no corresponden a clientes reales.",
+  "clients": [
+    {"client_id": 501, "document_id": "1010101010", "full_name": "Ana Gómez", "city": "Bogotá", "internet_plan": "Fibra 300 Mbps", "internet_status": "Activo", "suspended_days": 0, "balance_days": 18,
+     "modem": {"state": "online", "rx_power": {"value": -19.8, "status": "ok"}, "uptime": "12 días", "last_reboot_minutes_ago": null}},
+    {"client_id": 502, "document_id": "1020202020", "full_name": "Bruno Díaz", "city": "Medellín", "internet_plan": "Fibra 200 Mbps", "internet_status": "Activo", "suspended_days": 0, "balance_days": 9,
+     "modem": {"state": "offline", "rx_power": {"value": null, "status": null}, "uptime": null, "last_reboot_minutes_ago": null}},
+    {"client_id": 503, "document_id": "1030303030", "full_name": "Carla Ruiz", "city": "Cali", "internet_plan": "Fibra 100 Mbps", "internet_status": "Suspendido", "suspended_days": 3, "balance_days": 0,
+     "modem": {"state": "online", "rx_power": {"value": -20.4, "status": "ok"}, "uptime": "30 días", "last_reboot_minutes_ago": null}},
+    {"client_id": 504, "document_id": "1040404040", "full_name": "Diego Torres", "city": "Bogotá", "internet_plan": "Fibra 300 Mbps", "internet_status": "Activo", "suspended_days": 0, "balance_days": 22,
+     "modem": {"state": "los", "rx_power": {"value": null, "status": "critical"}, "uptime": null, "last_reboot_minutes_ago": null}},
+    {"client_id": 505, "document_id": "1050505050", "full_name": "Elena Pardo", "city": "Bogotá", "internet_plan": "Fibra 500 Mbps", "internet_status": "Activo", "suspended_days": 0, "balance_days": 12,
+     "modem": {"state": "online", "rx_power": {"value": -29.6, "status": "critical"}, "uptime": "3 días", "last_reboot_minutes_ago": null}},
+    {"client_id": 506, "document_id": "1060606060", "full_name": "Fabián Mora", "city": "Cali", "internet_plan": "Fibra 200 Mbps", "internet_status": "Activo", "suspended_days": 0, "balance_days": 5,
+     "modem": {"state": "dying_gasp", "rx_power": {"value": null, "status": null}, "uptime": null, "last_reboot_minutes_ago": null}},
+    {"client_id": 507, "document_id": "1070707070", "full_name": "Gina León", "city": "Bogotá", "internet_plan": "Fibra 300 Mbps", "internet_status": "Activo", "suspended_days": 0, "balance_days": 14,
+     "modem": {"state": "los", "rx_power": {"value": null, "status": "critical"}, "uptime": null, "last_reboot_minutes_ago": null}},
+    {"client_id": 508, "document_id": "1080808080", "full_name": "Hugo Rey", "city": "Barranquilla", "internet_plan": "Fibra 300 Mbps", "internet_status": "Activo", "suspended_days": 0, "balance_days": 20,
+     "modem": {"state": "online", "rx_power": {"value": -21.1, "status": "ok"}, "uptime": "18 minutos", "last_reboot_minutes_ago": 18}},
+    {"client_id": 509, "document_id": "1090909090", "full_name": "Irene Sol", "city": "Barranquilla", "internet_plan": "Fibra 100 Mbps", "internet_status": "Activo", "suspended_days": 0, "balance_days": 7,
+     "modem": {"state": "online", "rx_power": {"value": -24.2, "status": "warning"}, "uptime": "41 días", "last_reboot_minutes_ago": null}}
+  ],
+  "incidents": [
+    {"incident_id": "INC-2207", "type": "manual", "cities": ["Medellín"], "status": "open",
+     "message": "Corte de fibra troncal en Medellín. Estamos trabajando en la restauración del servicio.", "eta": "hoy 18:00"}
+  ],
+  "tickets": [
+    {"ticket_id": "TCK-9001", "client_id": 507, "category": "TICKET_NO_DAMAGE_VISIBLE_LOSI", "status": "abierto",
+     "created_at": "2026-12-18T10:15:00-05:00", "description": "Sin potencia (LOSI). Visita técnica programada."}
+  ]
+}
