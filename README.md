@@ -286,5 +286,5 @@ La política de referencia (`scripted`) también da 15/15 ([`evals/results/scrip
 ├── data/mock/sysbrazo_mock.json       # datos sintéticos
 ├── tests/
 ├── evals/   # dataset.json, run_eval.py, results/
-└── docs/    # arquitectura.md, decisiones.md
+└── docs/    # arquitectura.md, decisiones.md, guion_demo.md
 ```
