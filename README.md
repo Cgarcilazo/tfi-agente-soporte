@@ -173,6 +173,7 @@ Las variables de la aplicación están en [`.env.example`](.env.example), sin se
 | `SYSBRAZO_BASE_URL`, `SYSBRAZO_BOT_USER`, `SYSBRAZO_BOT_PASSWORD` | | API de sysbrazo, con credenciales Basic Auth del consumidor `fibrazochat` o `botmaker` |
 | `SYSBRAZO_PORTAL_TOKEN` | vacío | JWT de una sesión de portal del cliente; sin esto, `reiniciar_modem` no está disponible en sysbrazo |
 | `SYSBRAZO_ALLOW_WRITES` | `false` | Con `false`, tickets y reinicios contra sysbrazo se simulan (dry-run) |
+| `SYSBRAZO_ONU_STATUS_PATH` | vacío | Ruta interna del estado del módem en sysbrazo, con `{client_id}`. No se publica en el repositorio; sin ella, `consultar_estado_modem` responde "no disponible" |
 | `MAX_STEPS` | `10` | Presupuesto de pasos por conversación |
 | `LLM_MAX_RETRIES` | `4` | Reintentos ante `429`/`503` de Gemini |
 | `SYSBRAZO_TIMEOUT_SECONDS` | `15` | Timeout de cada request a sysbrazo |

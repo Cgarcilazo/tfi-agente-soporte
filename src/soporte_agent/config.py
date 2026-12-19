@@ -36,6 +36,8 @@ class Settings(BaseSettings):
     sysbrazo_bot_password: SecretStr | None = None
     sysbrazo_portal_token: SecretStr | None = None
     sysbrazo_allow_writes: bool = False
+    # Internal route for the ONU status (must contain {client_id}). Not published in the repo.
+    sysbrazo_onu_status_path: str | None = None
     sysbrazo_timeout_seconds: float = Field(default=15.0, gt=0)
 
     # Agent
@@ -44,7 +46,8 @@ class Settings(BaseSettings):
     skill_dir: Path = PROJECT_ROOT / "skills" / "diagnostico-conectividad"
     mock_data_path: Path = PROJECT_ROOT / "data" / "mock" / "sysbrazo_mock.json"
 
-    @field_validator("gemini_api_key", "sysbrazo_bot_user", "sysbrazo_bot_password", "sysbrazo_portal_token", mode="before")
+    @field_validator("gemini_api_key", "sysbrazo_bot_user", "sysbrazo_bot_password", "sysbrazo_portal_token",
+                     "sysbrazo_onu_status_path", mode="before")
     @classmethod
     def _empty_is_none(cls, value):
         """`GEMINI_API_KEY=` copied from .env.example means "not configured"."""

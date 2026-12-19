@@ -48,7 +48,7 @@ La base de conocimiento son 5 secciones cortas. Una búsqueda léxica por secci�
 ## Integración externa: MCP y API de sysbrazo
 
 - Por defecto, en Docker, las tools hablan con un **servidor MCP** (`sysbrazo-mock`) que imita la API de soporte de sysbrazo con datos sintéticos. Cualquiera puede correr el proyecto sin acceso a la infraestructura de la empresa.
-- El mismo contrato (`SupportBackend`) lo cumple un **adaptador HTTP a sysbrazo** (`BACKEND=sysbrazo`). Usa los endpoints que ya consumen los bots (Basic Auth `fibrazochat`/`botmaker`) y el de Krill para el módem.
+- El mismo contrato (`SupportBackend`) lo cumple un **adaptador HTTP a sysbrazo** (`BACKEND=sysbrazo`). Usa los endpoints que ya consumen los bots (Basic Auth `fibrazochat`/`botmaker`). El estado del módem sale de una ruta interna de sysbrazo que se configura con `SYSBRAZO_ONU_STATUS_PATH` y no se publica en el repositorio.
 - En el adaptador real, las escrituras son dry-run salvo `SYSBRAZO_ALLOW_WRITES=true`.
 - El reinicio de módem en sysbrazo solo existe para la sesión de portal del cliente. Sin `SYSBRAZO_PORTAL_TOKEN`, la tool responde "no disponible" (`error_type=no_disponible`) y el agente deriva el caso a un asesor en lugar de suponer que se reinició.
 - Las tools distinguen "no encontré" (`found=false`) de "no pude consultar" (`error_type=fuente_no_disponible`). Con una fuente caída, el agente no supone el resultado.

@@ -57,6 +57,7 @@ def sysbrazo_transport(requests: list[httpx.Request]) -> httpx.MockTransport:
 
 
 def make_adapter(requests, **kwargs) -> SysbrazoBackend:
+    kwargs.setdefault("onu_status_path", "/interno/onu/{client_id}")
     return SysbrazoBackend("http://sysbrazo.test", "fibrazochat", "secreto", transport=sysbrazo_transport(requests), **kwargs)
 
 
@@ -111,3 +112,8 @@ def test_sysbrazo_restart_sends_the_portal_bearer_token():
     adapter = make_adapter(requests, portal_token="jwt-de-prueba", allow_writes=True)
     adapter.restart_modem(77, "sin navegación")
     assert requests[-1].headers["Authorization"] == "Bearer jwt-de-prueba"
+
+
+def test_sysbrazo_modem_status_needs_the_configured_route():
+    with pytest.raises(NotSupportedError):
+        make_adapter([], onu_status_path=None).get_modem_status(77)

@@ -3,7 +3,7 @@
 Endpoints (sysbrazo `routes/api.php`):
 - GET  /api/botmaker/client/by-document?document_id=      Basic Auth fibrazochat|botmaker
 - GET  /api/botmaker/client/check-incidents               Basic Auth botmaker (document_id + phone_number)
-- GET  /interno/onu/{clientId}               ONU state and optical power from Krill
+- GET  SYSBRAZO_ONU_STATUS_PATH (internal route, configured per environment) ONU state and optical power from Krill
 - GET  /api/botmaker/client/{clientId}/tickets            Basic Auth fibrazochat|botmaker
 - POST /api/botmaker/technical_support/create-ticket      Basic Auth botmaker|portal, step.ticket_data = StepKey
 - POST /api/portal/technical_support/reboot-cpe/{id}      Only with a portal session JWT of the client
@@ -54,11 +54,13 @@ class SysbrazoBackend:
         portal_token: str | None = None,
         allow_writes: bool = False,
         timeout_seconds: float = 15.0,
+        onu_status_path: str | None = None,
         transport: httpx.BaseTransport | None = None,
     ):
         if not bot_user or not bot_password:
             raise NotSupportedError("BACKEND=sysbrazo requiere SYSBRAZO_BOT_USER y SYSBRAZO_BOT_PASSWORD")
         self.allow_writes = allow_writes
+        self.onu_status_path = onu_status_path
         self.portal_token = portal_token
         self._http = httpx.Client(
             base_url=base_url.rstrip("/"),
@@ -127,7 +129,9 @@ class SysbrazoBackend:
         )
 
     def get_modem_status(self, client_id: int) -> ModemStatus:
-        response = self._request("GET", f"/interno/onu/{client_id}")
+        if not self.onu_status_path or "{client_id}" not in self.onu_status_path:
+            raise NotSupportedError("Configurá SYSBRAZO_ONU_STATUS_PATH (con {client_id}) para consultar el estado del módem en sysbrazo")
+        response = self._request("GET", self.onu_status_path.format(client_id=client_id))
         if response.status_code == 404:
             return ModemStatus(state="not_provisioned")
         body = response.json()

@@ -22,6 +22,7 @@ def build_backend(settings: Settings) -> SupportBackend:
         bot_password=settings.sysbrazo_bot_password.get_secret_value() if settings.sysbrazo_bot_password else None,
         portal_token=settings.sysbrazo_portal_token.get_secret_value() if settings.sysbrazo_portal_token else None,
         allow_writes=settings.sysbrazo_allow_writes,
+        onu_status_path=settings.sysbrazo_onu_status_path,
         timeout_seconds=settings.sysbrazo_timeout_seconds,
     )
 

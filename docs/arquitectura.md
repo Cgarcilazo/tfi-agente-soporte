@@ -100,7 +100,7 @@ sequenceDiagram
 |---|---|
 | `buscar_cliente` | `GET /api/botmaker/client/by-document` |
 | `consultar_falla_masiva` | `GET /api/botmaker/client/check-incidents` (alarmas de Krill, tickets masivos e incidentes manuales) |
-| `consultar_estado_modem` | `GET /interno/onu/{clientId}` (`ClientOnuStatusService`) |
+| `consultar_estado_modem` | Ruta interna de estado de la ONU vía Krill (`ClientOnuStatusService`), configurada con `SYSBRAZO_ONU_STATUS_PATH`; no se publica en el repositorio |
 | `consultar_tickets_abiertos` | `GET /api/botmaker/client/{clientId}/tickets` |
 | `crear_ticket` | `POST /api/botmaker/technical_support/create-ticket` con `step.ticket_data` = `AutoDiagnosticMessageStepKey` |
 | `reiniciar_modem` | `POST /api/portal/technical_support/reboot-cpe/{clientId}` (requiere sesión de portal) |
