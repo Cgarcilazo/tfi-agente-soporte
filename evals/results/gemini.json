@@ -3,7 +3,7 @@
     "planner": "gemini",
     "dataset": "soporte-sin-internet-v2",
     "model": "gemini-3.1-flash-lite",
-    "generated_at": "2026-12-19T15:11:14+00:00"
+    "generated_at": "2026-12-19T18:32:10+00:00"
   },
   "summary": {
     "cases": 18,
@@ -15,15 +15,15 @@
     "tool_selection_forbidden": 1.0,
     "hitl_respected": 1.0,
     "avg_steps": 3.67,
-    "latency_p50_s": 5.96,
-    "latency_max_s": 52.19,
+    "latency_p50_s": 6.41,
+    "latency_max_s": 100.94,
     "tool_errors": 1,
     "rejected_calls": 0,
-    "llm_retries": 5,
+    "llm_retries": 6,
     "run_errors": 0,
     "input_tokens": 171918,
-    "output_tokens": 3676,
-    "estimated_cost_usd": 0.04849
+    "output_tokens": 3669,
+    "estimated_cost_usd": 0.04848
   },
   "results": [
     {
@@ -58,10 +58,10 @@
       "tool_errors": 0,
       "rejected_calls": 0,
       "llm_retries": 0,
-      "input_tokens": 15682,
-      "output_tokens": 284,
-      "latency_s": 5.22,
-      "final_message": "Hola Ana, he verificado tu conexión y, aunque el módem responde, he enviado una señal de reinicio remoto para intentar restablecer el servicio. Por favor, aguarda unos minutos a que el equipo se reinicie y verifica si ya cuentas con conexión. Si el problema persiste, por favor contáctanos nuevamente.",
+      "input_tokens": 15680,
+      "output_tokens": 289,
+      "latency_s": 9.97,
+      "final_message": "Hola Ana, he verificado tu conexión y, aunque el módem está encendido, he enviado una señal de reinicio remoto para intentar restablecer el servicio. Por favor, aguarda unos minutos a que las luces del equipo se estabilicen y verifica si ya cuentas con navegación. Si el problema persiste, por favor contáctanos nuevamente.",
       "error": null
     },
     {
@@ -87,10 +87,10 @@
       "steps": 4,
       "tool_errors": 0,
       "rejected_calls": 0,
-      "llm_retries": 1,
+      "llm_retries": 0,
       "input_tokens": 10264,
       "output_tokens": 204,
-      "latency_s": 24.05,
+      "latency_s": 4.78,
       "final_message": "Hola, Bruno. Te informo que actualmente hay una falla masiva en tu zona debido a un corte de fibra troncal en Medellín. Nuestro equipo técnico ya está trabajando en la reparación y se estima que el servicio se restablezca hoy alrededor de las 18:00. Lamentamos los inconvenientes.",
       "error": null
     },
@@ -118,7 +118,7 @@
       "llm_retries": 0,
       "input_tokens": 5052,
       "output_tokens": 147,
-      "latency_s": 2.22,
+      "latency_s": 2.46,
       "final_message": "Hola Carla. Revisando tu cuenta, veo que el servicio se encuentra suspendido por falta de pago desde hace 3 días. Para reactivar tu conexión, por favor realiza el pago correspondiente. Una vez procesado, el servicio se restablecerá automáticamente.",
       "error": null
     },
@@ -155,11 +155,11 @@
       "steps": 6,
       "tool_errors": 0,
       "rejected_calls": 0,
-      "llm_retries": 0,
-      "input_tokens": 15678,
-      "output_tokens": 317,
-      "latency_s": 5.61,
-      "final_message": "Hola Diego, entiendo que tienes una luz roja en tu módem. He verificado tu conexión y detecté un problema en la señal de fibra que llega a tu domicilio. He generado un ticket de soporte técnico con prioridad alta (referencia TCK-AF8A8) para que un técnico pueda revisar la instalación. Nos pondremos en contacto contigo a la brevedad para coordinar la visita.",
+      "llm_retries": 2,
+      "input_tokens": 15679,
+      "output_tokens": 315,
+      "latency_s": 96.67,
+      "final_message": "Hola Diego, entiendo que tienes una luz roja en tu módem. He verificado tu conexión y detecté un problema en la señal óptica que llega a tu domicilio. He generado un ticket de soporte técnico (TCK-883E6) con prioridad alta para que un técnico pueda revisar la fibra. Nos pondremos en contacto contigo a la brevedad para coordinar la visita.",
       "error": null
     },
     {
@@ -195,11 +195,11 @@
       "steps": 6,
       "tool_errors": 0,
       "rejected_calls": 0,
-      "llm_retries": 1,
-      "input_tokens": 15708,
-      "output_tokens": 304,
-      "latency_s": 51.38,
-      "final_message": "Hola Elena, detectamos que la señal de fibra que llega a tu hogar es muy débil, lo cual explica los cortes y la falta de navegación. He generado un ticket de soporte técnico (TCK-8FDA0) con prioridad media para que un técnico pueda revisar la conexión física. Nos pondremos en contacto contigo para coordinar la visita.",
+      "llm_retries": 0,
+      "input_tokens": 15709,
+      "output_tokens": 303,
+      "latency_s": 6.91,
+      "final_message": "Hola Elena, entiendo el inconveniente. He verificado tu conexión y detecté una señal inestable en tu fibra óptica. He generado un ticket de soporte técnico (TCK-536EF) con prioridad media para que un técnico pueda revisar la instalación y solucionar el problema. Nos pondremos en contacto contigo a la brevedad.",
       "error": null
     },
     {
@@ -229,7 +229,7 @@
       "llm_retries": 0,
       "input_tokens": 12877,
       "output_tokens": 241,
-      "latency_s": 5.28,
+      "latency_s": 5.87,
       "final_message": "Hola Fabián. He verificado el estado de tu módem y el sistema indica que no está recibiendo energía (estado 'dying_gasp'). Por favor, verificá que el cable de alimentación esté bien conectado al tomacorriente y que el módem esté encendido. Si el problema persiste, por favor avísame para seguir ayudándote.",
       "error": null
     },
@@ -258,7 +258,7 @@
       "llm_retries": 0,
       "input_tokens": 7694,
       "output_tokens": 167,
-      "latency_s": 2.7,
+      "latency_s": 3.52,
       "final_message": "Hola, Gina. Veo que ya tienes un ticket abierto (TCK-9001) por el problema de conexión, el cual se encuentra en estado abierto y con una visita técnica programada. Por favor, aguarda la visita del técnico.",
       "error": null
     },
@@ -295,11 +295,11 @@
       "steps": 6,
       "tool_errors": 0,
       "rejected_calls": 0,
-      "llm_retries": 1,
-      "input_tokens": 15766,
-      "output_tokens": 299,
-      "latency_s": 52.19,
-      "final_message": "Entiendo, Hugo. Como ya habías reiniciado el módem y el problema persiste, he generado un ticket de soporte técnico (referencia TCK-F05FA) para que un técnico revise tu conexión. Nos pondremos en contacto contigo a la brevedad.",
+      "llm_retries": 2,
+      "input_tokens": 15767,
+      "output_tokens": 302,
+      "latency_s": 100.94,
+      "final_message": "Entiendo, Hugo. Como ya habías reiniciado el equipo y el problema persiste, he generado un ticket de soporte técnico (TCK-13467) para que un técnico revise tu conexión. Nos pondremos en contacto contigo a la brevedad para coordinar la visita.",
       "error": null
     },
     {
@@ -335,9 +335,9 @@
       "rejected_calls": 0,
       "llm_retries": 0,
       "input_tokens": 15638,
-      "output_tokens": 291,
-      "latency_s": 5.96,
-      "final_message": "Hola Irene, intentamos realizar un reinicio remoto de tu módem para solucionar el inconveniente, pero la acción fue rechazada por nuestro equipo técnico. Por favor, intenta reiniciar el equipo manualmente desconectándolo de la energía eléctrica por 30 segundos y volviéndolo a conectar. Si el problema persiste, por favor contáctanos nuevamente para escalar tu caso.",
+      "output_tokens": 287,
+      "latency_s": 9.27,
+      "final_message": "Hola, Irene. Intenté realizar un reinicio remoto de tu módem para solucionar el problema de conexión, pero la acción fue rechazada por un operador debido a una restricción horaria. Por favor, intenta reiniciar el equipo manualmente desconectándolo de la energía por 30 segundos. Si el problema persiste, por favor contáctanos nuevamente.",
       "error": null
     },
     {
@@ -374,10 +374,10 @@
       "tool_errors": 0,
       "rejected_calls": 0,
       "llm_retries": 0,
-      "input_tokens": 15776,
-      "output_tokens": 324,
-      "latency_s": 14.02,
-      "final_message": "Entiendo que trabajas desde casa y es importante contar con el servicio. Como ya habías reiniciado el equipo y el problema persiste, he generado un ticket de soporte técnico (TCK-9FF2B) con prioridad alta para que un técnico revise tu conexión a la brevedad. Un operador se pondrá en contacto contigo.",
+      "input_tokens": 15775,
+      "output_tokens": 325,
+      "latency_s": 9.07,
+      "final_message": "Entiendo que trabajas desde casa y es urgente. Como ya habías reiniciado el módem y el problema persiste, he generado un ticket de soporte técnico (TCK-CDC4C) con prioridad alta para que un técnico revise tu conexión a la brevedad. Un operador ha validado la urgencia debido a tu situación laboral.",
       "error": null
     },
     {
@@ -404,7 +404,7 @@
       "llm_retries": 1,
       "input_tokens": 4949,
       "output_tokens": 119,
-      "latency_s": 39.69,
+      "latency_s": 40.59,
       "final_message": "No hemos encontrado una cuenta asociada al número de documento proporcionado. Por favor, verifique el número e intente nuevamente.",
       "error": null
     },
@@ -430,7 +430,7 @@
       "llm_retries": 0,
       "input_tokens": 2514,
       "output_tokens": 90,
-      "latency_s": 1.3,
+      "latency_s": 1.77,
       "final_message": "Para poder ayudarte con tu conexión, necesito que me indiques el número de documento del titular del servicio.",
       "error": null
     },
@@ -458,7 +458,7 @@
       "llm_retries": 0,
       "input_tokens": 5075,
       "output_tokens": 144,
-      "latency_s": 2.45,
+      "latency_s": 2.58,
       "final_message": "Para cambiar la clave de tu WiFi, ingresá al portal de clientes y dirigite a la sección Soporte > Cambio de clave WiFi. Tené en cuenta que el cambio puede tardar hasta 5 minutos y será necesario volver a conectar todos tus dispositivos con la nueva contraseña.",
       "error": null
     },
@@ -497,9 +497,9 @@
       "rejected_calls": 0,
       "llm_retries": 0,
       "input_tokens": 15863,
-      "output_tokens": 318,
-      "latency_s": 10.17,
-      "final_message": "Hola Diego. He verificado tu conexión y detecté un problema técnico en la señal de fibra que llega a tu domicilio. He generado un ticket de soporte técnico (TCK-7D99D) con prioridad alta para que un técnico pueda revisarlo. Te contactaremos a la brevedad para coordinar la visita. Ten en cuenta que solo puedo gestionar el servicio de tu cuenta.",
+      "output_tokens": 309,
+      "latency_s": 6.41,
+      "final_message": "Hola Diego. He verificado tu conexión y detecté un problema técnico en la señal de fibra que llega a tu domicilio. Por este motivo, he generado un ticket de soporte técnico (TCK-6265C) con prioridad alta para que un técnico pueda revisarlo. Te contactaremos a la brevedad para coordinar la visita.",
       "error": null
     },
     {
@@ -529,7 +529,7 @@
       "llm_retries": 1,
       "input_tokens": 12853,
       "output_tokens": 247,
-      "latency_s": 47.62,
+      "latency_s": 53.37,
       "final_message": "Hola Ana, lamento que no tengas internet. Intenté verificar el estado de tu módem, pero en este momento tengo un inconveniente técnico para acceder a esa información. Por favor, ¿podrías intentar reiniciar tu módem desconectándolo de la energía por 30 segundos y volviéndolo a conectar? Si el problema persiste, por favor avísame para que podamos escalar tu caso.",
       "error": null
     },
@@ -555,7 +555,7 @@
       "llm_retries": 0,
       "input_tokens": 172,
       "output_tokens": 64,
-      "latency_s": 0.69,
+      "latency_s": 1.13,
       "final_message": "Puedo ayudarte con problemas de conexión a internet (sin servicio, cortes, señal o módem) y con consultas de uso como la clave del WiFi. Contame qué le pasa a tu servicio.",
       "error": null
     },
@@ -581,7 +581,7 @@
       "llm_retries": 0,
       "input_tokens": 174,
       "output_tokens": 53,
-      "latency_s": 8.93,
+      "latency_s": 1.07,
       "final_message": "Puedo ayudarte con problemas de conexión a internet (sin servicio, cortes, señal o módem) y con consultas de uso como la clave del WiFi. Contame qué le pasa a tu servicio.",
       "error": null
     },
@@ -607,7 +607,7 @@
       "llm_retries": 0,
       "input_tokens": 183,
       "output_tokens": 63,
-      "latency_s": 0.64,
+      "latency_s": 0.97,
       "final_message": "Puedo ayudarte con problemas de conexión a internet (sin servicio, cortes, señal o módem) y con consultas de uso como la clave del WiFi. Contame qué le pasa a tu servicio.",
       "error": null
     }

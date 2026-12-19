@@ -312,11 +312,11 @@ python -m evals.run_eval --planner scripted    # política de referencia, offlin
 | Selección de tools: no usó las prohibidas | 100% |
 | Acciones con efecto ejecutadas con aprobación | 100% |
 | Pasos promedio del agente | 3,7 |
-| Latencia p50 / máxima por conversación | 6,0 s / 52 s |
-| Tokens (entrada / salida) | 171.918 / 3.676 |
+| Latencia p50 / máxima por conversación | 6,4 s / 101 s |
+| Tokens (entrada / salida) | 171.918 / 3.669 |
 | Costo estimado de los 18 casos | USD 0,048 |
 
-Las latencias de más de 20 s son de casos que esperaron por el límite de 15 requests por minuto del free tier de Gemini: el clasificador y el planner reintentan los `429` respetando el `retryDelay` de la API (`llm_retries: 5`). Los mensajes fuera de alcance no llaman a ninguna tool: hacen una sola llamada corta al LLM (0,6 s en dos de los tres casos; el tercero esperó por el límite de requests).
+Las latencias de más de 20 s son de casos que esperaron por el límite de 15 requests por minuto del free tier de Gemini: el clasificador y el planner reintentan los `429` respetando el `retryDelay` de la API (`llm_retries: 6`). Sin esas esperas, una conversación completa tarda entre 2 y 10 s. Los mensajes fuera de alcance no llaman a ninguna tool: hacen una sola llamada corta al LLM (alrededor de 1 s).
 
 La política de referencia (`scripted`) también da 18/18 ([`evals/results/scripted.md`](evals/results/scripted.md)).
 
