@@ -40,8 +40,6 @@ class Planner(Protocol):
 # --------------------------------------------------------------------------- scripted
 
 DOCUMENT_RE = re.compile(r"\b(\d{6,12})\b")
-KB_HINTS = ("wifi", "wi-fi", "clave", "contraseña", "luces", "luz", "lento", "recargar", "pagar")
-NO_SERVICE_HINTS = ("sin internet", "no tengo internet", "no anda", "no funciona", "no navega", "se cayó", "sin servicio", "no hay internet")
 
 
 def _tool_results(messages: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
@@ -59,7 +57,6 @@ class ScriptedPlanner:
 
     def decide(self, messages: list[dict[str, Any]]) -> Decision:
         user_text = next(m["text"] for m in messages if m["role"] == "user")
-        lowered = user_text.lower()
         results = _tool_results(messages)
         last = messages[-1]
 
@@ -76,7 +73,10 @@ class ScriptedPlanner:
                 return _final("ticket_creado", f"Abrimos el ticket {ref} y un técnico va a revisar tu conexión. Te avisaremos la fecha de la visita.".replace("ticket  y", "ticket y"))
             return _final("escalado_humano", "No pudimos completar la acción. Un asesor va a revisar tu caso.")
 
-        wants_kb = any(h in lowered for h in KB_HINTS) and not any(h in lowered for h in NO_SERVICE_HINTS)
+        # Same rules as the offline intent gate, so both agree on what is a how-to question.
+        from soporte_agent.intent import KeywordIntentClassifier
+
+        wants_kb = KeywordIntentClassifier().classify(user_text).accepted == "consulta_soporte"
         if wants_kb:
             if "buscar_base_conocimiento" not in results:
                 return Decision("buscar_base_conocimiento", {"consulta": user_text[:300]})

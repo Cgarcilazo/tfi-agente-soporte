@@ -54,11 +54,15 @@ def _accept(result: IntentResult) -> Intent:
     return result.intent if result.confidence >= MIN_CONFIDENCE else "fuera_de_alcance"
 
 
-SERVICE_TERMS = ("internet", "conexion", "conectar", "navega", "senal", "modem", "router", "fibra",
-                 "se corto", "se cayo", "sin servicio", "no funciona", "no anda", "intermitente", "lento")
+# Symptoms of a connection problem. Words like "luz" or "wifi" alone are symptoms, not questions.
+SERVICE_TERMS = ("internet", "conexion", "conectar", "navega", "senal", "modem", "router", "fibra", "wifi",
+                 "se corto", "se corta", "cortes", "se cayo", "sin servicio", "no funciona", "no anda",
+                 "intermitente", "lento", "luz roja")
 OUTAGE_PHRASES = ("sin internet", "no tengo internet", "no hay internet", "no anda", "no funciona", "no navega",
                   "se corto", "se cayo", "sin servicio", "sin conexion")
-HOWTO_TERMS = ("wifi", "wi-fi", "clave", "contrasena", "luces", "luz", "recargar", "pagar", "factura")
+# How-to questions answered by the knowledge base (matched as phrases or stems).
+HOWTO_TERMS = ("clave", "contrasena", "que significa", "significan", "como reinicio", "como reiniciar",
+               "a mano", "manualmente", "recarg", "como pago", "pagar", "factura", "como mido", "medir la velocidad")
 
 
 class KeywordIntentClassifier:

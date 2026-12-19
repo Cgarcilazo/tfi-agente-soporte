@@ -17,6 +17,12 @@ from soporte_agent.service import SupportAgentService
     ("Internet anda lento a la noche", "sin_servicio"),
     ("¿Cómo cambio la clave del WiFi?", "consulta_soporte"),
     ("¿Qué significan las luces del módem?", "consulta_soporte"),
+    # Examples from the README "Qué atiende el agente" table.
+    ("Se corta a cada rato", "sin_servicio"),
+    ("El módem tiene una luz roja", "sin_servicio"),
+    ("Ya reinicié y sigo sin internet", "sin_servicio"),
+    ("¿Cómo reinicio el módem a mano?", "consulta_soporte"),
+    ("¿Cómo recargo el servicio?", "consulta_soporte"),
 ])
 def test_keyword_classifier(text, expected):
     assert KeywordIntentClassifier().classify(text).accepted == expected
@@ -62,3 +68,14 @@ def test_classifier_failure_falls_back_to_the_agent(settings, backend):
     view = service.start("No tengo internet", document_id="1010101010")
     assert view["status"] == "waiting_approval"
     assert any(e["type"] == "intent_error" for e in view["trace"])
+
+
+@pytest.mark.parametrize("text, resolution", [
+    ("¿Cómo reinicio el módem a mano?", "consulta_resuelta"),
+    ("¿Cómo recargo el servicio?", "consulta_resuelta"),
+    ("Internet anda muy lento", None),          # diagnosis: proposes an action, no resolution yet
+    ("El módem tiene una luz roja", None),
+])
+def test_reference_policy_follows_the_intent(service, text, resolution):
+    view = service.start(text, document_id="1010101010")
+    assert view["resolution"] == resolution

@@ -1,6 +1,6 @@
 # Evaluación · planner `scripted`
 
-Dataset `soporte-sin-internet-v2` · 2026-12-19T15:05:50+00:00 · modelo `n/a`
+Dataset `soporte-sin-internet-v2` · 2026-12-19T18:01:29+00:00 · modelo `n/a`
 
 | Métrica | Valor |
 |---|---|

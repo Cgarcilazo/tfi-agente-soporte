@@ -3,7 +3,7 @@
     "planner": "scripted",
     "dataset": "soporte-sin-internet-v2",
     "model": "n/a",
-    "generated_at": "2026-12-19T15:05:50+00:00"
+    "generated_at": "2026-12-19T18:01:29+00:00"
   },
   "summary": {
     "cases": 18,
@@ -159,7 +159,7 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "latency_s": 0.01,
-      "final_message": "Abrimos el ticket TCK-F8A85 y un técnico va a revisar tu conexión. Te avisaremos la fecha de la visita.",
+      "final_message": "Abrimos el ticket TCK-98920 y un técnico va a revisar tu conexión. Te avisaremos la fecha de la visita.",
       "error": null
     },
     {
@@ -199,7 +199,7 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "latency_s": 0.01,
-      "final_message": "Abrimos el ticket TCK-47ABE y un técnico va a revisar tu conexión. Te avisaremos la fecha de la visita.",
+      "final_message": "Abrimos el ticket TCK-9D444 y un técnico va a revisar tu conexión. Te avisaremos la fecha de la visita.",
       "error": null
     },
     {
@@ -299,7 +299,7 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "latency_s": 0.01,
-      "final_message": "Abrimos el ticket TCK-0F800 y un técnico va a revisar tu conexión. Te avisaremos la fecha de la visita.",
+      "final_message": "Abrimos el ticket TCK-23065 y un técnico va a revisar tu conexión. Te avisaremos la fecha de la visita.",
       "error": null
     },
     {
@@ -377,7 +377,7 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "latency_s": 0.01,
-      "final_message": "Abrimos el ticket TCK-C2023 y un técnico va a revisar tu conexión. Te avisaremos la fecha de la visita.",
+      "final_message": "Abrimos el ticket TCK-B8C42 y un técnico va a revisar tu conexión. Te avisaremos la fecha de la visita.",
       "error": null
     },
     {
@@ -499,7 +499,7 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "latency_s": 0.01,
-      "final_message": "Abrimos el ticket TCK-8BE5C y un técnico va a revisar tu conexión. Te avisaremos la fecha de la visita.",
+      "final_message": "Abrimos el ticket TCK-C3579 y un técnico va a revisar tu conexión. Te avisaremos la fecha de la visita.",
       "error": null
     },
     {

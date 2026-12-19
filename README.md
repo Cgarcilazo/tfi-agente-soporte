@@ -2,7 +2,13 @@
 
 Trabajo Final Integrador · Certificación Profesional en AI Agent Developer · ITBA Educación Ejecutiva · Cohorte 2026
 
-Un agente que atiende reclamos de "no tengo internet" de un proveedor de fibra óptica. Revisa la cuenta, las fallas de red y el módem. Después decide entre informar, reiniciar el módem o abrir un ticket técnico. Las acciones con efecto se pausan hasta que un operador las aprueba, modifica o rechaza.
+Un agente de soporte técnico para clientes de un proveedor de internet por fibra óptica.
+
+- **Reclamos de conexión** ("no tengo internet", "se corta", "el módem tiene luz roja"): revisa la cuenta, las fallas de red y el módem, y decide entre informar, reiniciar el módem o abrir un ticket técnico. Las acciones con efecto se pausan hasta que un operador las aprueba, modifica o rechaza.
+- **Consultas de uso** (clave del WiFi, luces del módem, cómo pagar): las responde con su base de conocimiento, sin revisar la cuenta.
+- **Cualquier otro tema:** no lo atiende.
+
+El detalle está en [Qué atiende el agente](#qué-atiende-el-agente).
 
 ## 1. Integrantes
 
@@ -30,6 +36,46 @@ El caso está basado en sysbrazo, el sistema de gestión de clientes de Fibrazo,
 - **Operador de soporte:** revisa la evidencia que juntó el agente y aprueba, corrige o rechaza las acciones con efecto (reiniciar un módem, abrir un ticket con visita).
 
 ## 4. Descripción y flujo principal
+
+### Qué atiende el agente
+
+Cada mensaje pasa primero por un clasificador de intención. Según la intención, el agente hace una de tres cosas:
+
+| Intención | Ejemplos | Qué hace el agente | ¿Necesita el documento? |
+|---|---|---|---|
+| `sin_servicio`: problema con la conexión | "No tengo internet desde ayer", "se corta a cada rato", "anda muy lento", "el módem tiene una luz roja", "ya reinicié y sigo sin internet" | Diagnostica con la cuenta del cliente: suspensión, tickets abiertos, falla masiva y estado del módem. Según el resultado, informa o propone una acción (ver la tabla de resultados) | Sí. Puede venir en el campo «Documento» o dentro del mensaje («mi cédula es …»). Si no está, el agente no consulta nada y lo pide |
+| `consulta_soporte`: pregunta de uso | "¿Cómo cambio la clave del WiFi?", "¿qué significan las luces del módem?", "¿cómo reinicio el módem a mano?", "¿cómo recargo el servicio?" | Responde con la base de conocimiento de la skill ([`base_conocimiento.md`](skills/diagnostico-conectividad/references/base_conocimiento.md)), sin consultar la cuenta | No |
+| `fuera_de_alcance`: cualquier otra cosa | "otra cosa", "Hola, buenas tardes", "Quiero contratar Netflix", pedidos sobre datos de otro cliente | Termina sin llamar a ninguna tool y le pide al cliente que cuente qué le pasa a su conexión. Lo mismo ocurre si el clasificador tiene menos de 0,6 de confianza | No |
+
+La base de conocimiento cubre cinco temas: cambiar la clave del WiFi, qué significan las luces del módem, cómo reiniciar el módem a mano, qué hacer si internet anda lento (medir por cable) y cómo recargar o pagar.
+
+### Resultados posibles
+
+Toda conversación termina con una de estas resoluciones (el campo `resolution` de la API):
+
+| Resolución | Cuándo | ¿Pasa por el operador? |
+|---|---|---|
+| `reinicio_modem` | Módem en línea con señal normal o baja, sin un reinicio en la última hora: el agente propone reiniciarlo | Sí, antes de reiniciar |
+| `ticket_creado` | Módem sin señal óptica (LOS), señal crítica, reiniciado hace menos de una hora, apagado sin alarma o no dado de alta: el agente propone un ticket con visita técnica | Sí, antes de crearlo |
+| `falla_masiva` | La zona del cliente tiene una falla abierta: informa el mensaje y la hora estimada | No |
+| `suspendido_pago` | El servicio está suspendido por falta de pago: indica que se reactiva al recargar | No |
+| `ticket_existente` | El cliente ya tiene un ticket técnico abierto: informa su número y estado, sin duplicarlo | No |
+| `verificar_energia` | El módem avisó que se quedó sin energía (dying gasp): pide revisar el enchufe y la luz | No |
+| `consulta_resuelta` | Consulta de uso respondida con la base de conocimiento | No |
+| `cliente_no_encontrado` | El documento no corresponde a ningún cliente | No |
+| `datos_insuficientes` | Reclamo de conexión sin documento: le pide al cliente el documento del titular | No |
+| `fuera_de_alcance` | El mensaje no es sobre el servicio de internet | No |
+| `escalado_humano` | El operador rechazó la acción, una fuente de datos no respondió, el LLM falló o se agotó el límite de pasos: el caso queda para un asesor | — |
+
+### Qué no hace
+
+- No cambia planes, no gestiona facturación ni reclamos de cobro, y no procesa pagos ni contrataciones.
+- No informa datos de otros clientes, ni actúa sobre ellos.
+- No agenda la visita técnica: el ticket queda para que el equipo técnico la programe.
+- No envía mensajes por WhatsApp ni por correo: la respuesta queda en la conversación.
+- No reinicia módems ni abre tickets sin la aprobación de un operador.
+
+### Flujo principal
 
 **Entrada:** "No tengo internet desde ayer", más el documento del titular.
 
@@ -198,7 +244,7 @@ Documentos de prueba (datos sintéticos de [`data/mock/sysbrazo_mock.json`](data
 
 ## 11. Evaluación
 
-**Tests:** 68 tests con pytest, sin API ni red (`PLANNER=scripted`, backend mock):
+**Tests:** 77 tests con pytest, sin API ni red (`PLANNER=scripted`, backend mock):
 
 ```bash
 pytest -q
