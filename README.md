@@ -220,7 +220,7 @@ Con `BACKEND=mock` no hace falta el servidor MCP.
 
 **Desde la UI:**
 
-1. En la pestaña **Cliente**, dejá el mensaje "No tengo internet desde ayer a la noche." y el documento `1010101010`, y tocá **Enviar**. El agente muestra cada decisión y su resultado, y termina con "El agente propuso **reiniciar_modem**…".
+1. En la pestaña **Cliente**, dejá el mensaje "No tengo internet desde ayer a la noche." y el documento `1010101010`, y tocá **Enviar**. El agente muestra cada decisión y su resultado, y termina con "El agente propuso **reiniciar_modem**…". Mientras el agente trabaja, la pantalla se actualiza sola cada 2 segundos con las decisiones que va tomando y el tiempo transcurrido: con el plan gratuito de Gemini, un paso puede esperar hasta un minuto por el límite de pedidos.
 2. En la pestaña **Operador · aprobaciones** aparece la propuesta, con la evidencia que juntó el agente. Tocá **Aprobar**, **Aprobar con cambios** (editando el JSON) o **Rechazar**.
    - La bandeja muestra cuántas acciones hay pendientes por tipo y por prioridad.
    - Se puede filtrar por tipo de acción (reiniciar módem o crear ticket), prioridad, categoría de ticket y documento.

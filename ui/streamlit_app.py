@@ -6,6 +6,9 @@ from __future__ import annotations
 
 import json
 import os
+import time
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
 
 import requests
 import streamlit as st
@@ -52,6 +55,57 @@ def api(method: str, path: str, **kwargs):
     return response.json()
 
 
+# Long calls (the agent can wait minutes on Gemini's rate limit) run in a worker thread:
+# the page keeps refreshing, shows progress, and no timeout or click discards the answer.
+JOB_TIMEOUT_SECONDS = 900
+REFRESH_SECONDS = 2
+
+
+@st.cache_resource
+def _executor() -> ThreadPoolExecutor:
+    return ThreadPoolExecutor(max_workers=4, thread_name_prefix="api-call")
+
+
+def call_api(method: str, path: str, timeout: float = JOB_TIMEOUT_SECONDS, **kwargs):
+    """Thread-safe API call (no Streamlit calls). Returns (status_code | None, json | error text)."""
+    try:
+        response = requests.request(method, f"{API_URL}{path}", timeout=timeout, **kwargs)
+    except requests.RequestException as exc:
+        return None, f"La API no responde en {API_URL}: {exc}"
+    if response.status_code >= 400:
+        return response.status_code, response.text
+    return response.status_code, response.json()
+
+
+def start_job(key: str, method: str, path: str, payload: dict, **meta) -> None:
+    st.session_state[key] = {
+        "future": _executor().submit(call_api, method, path, json=payload),
+        "started": time.time(),
+        "started_utc": (datetime.now(timezone.utc) - timedelta(seconds=2)).isoformat(timespec="seconds"),
+        **meta,
+    }
+
+
+def running_conversation(job: dict) -> dict | None:
+    """The conversation a running start job created, read live from the API (progress so far)."""
+    status, rows = call_api("GET", "/conversations", timeout=10, params={"status": "running"})
+    if status != 200:
+        return None
+    mine = [r for r in rows if r["created_at"] >= job["started_utc"]
+            and (not job.get("document_id") or r["document_id"] == job["document_id"])]
+    if not mine:
+        return None
+    latest = max(mine, key=lambda r: r["created_at"])
+    status, view = call_api("GET", f"/conversations/{latest['thread_id']}", timeout=10)
+    return view if status == 200 else None
+
+
+def waiting_note(job: dict, what: str) -> None:
+    elapsed = int(time.time() - job["started"])
+    st.info(f"{what}… {elapsed} s. Cada paso del agente consulta a Gemini; con el plan gratuito, si se alcanza "
+            "el límite de pedidos por minuto, el agente espera y reintenta. La pantalla se actualiza sola.")
+
+
 def show_timeline(view: dict) -> None:
     for row in view["timeline"]:
         if row["role"] == "user":
@@ -93,11 +147,27 @@ with tab_client:
             labels = {"message": "Mensaje", "document_id": "Documento", "contact_phone": "Teléfono"}
             st.error("Revisá estos campos antes de enviar:\n\n" +
                      "\n".join(f"- **{labels[field]}:** {error}" for field, error in form.errors.items()))
-        else:
-            with st.spinner("El agente está revisando tu servicio..."):
-                st.session_state["view"] = api("POST", "/conversations", json=form.payload)
+        elif "start_job" not in st.session_state:
+            st.session_state.pop("view", None)
+            start_job("start_job", "POST", "/conversations", form.payload, document_id=form.payload["document_id"])
 
-    view = st.session_state.get("view")
+    job = st.session_state.get("start_job")
+    if job and job["future"].done():
+        status, data = job["future"].result()
+        del st.session_state["start_job"]
+        if status == 201:
+            st.session_state["view"] = data
+        else:
+            st.error(f"No se pudo completar la consulta: {data}")
+        job = None
+    if job:
+        waiting_note(job, "El agente está revisando tu servicio")
+        live = running_conversation(job)
+        if live:
+            st.caption(f"Conversación `{live['thread_id']}` · intención detectada: **{live.get('intent') or 'clasificando…'}**")
+            show_timeline(live)
+
+    view = None if job else st.session_state.get("view")
     if view:
         if view["thread_id"]:
             refreshed = api("GET", f"/conversations/{view['thread_id']}")
@@ -115,9 +185,23 @@ with tab_client:
 
 with tab_operator:
     reviewer = st.text_input("Operador *", "operador.demo", max_chars=80)
+    decision_job = st.session_state.get("decision_job")
+    if decision_job and decision_job["future"].done():
+        status, result = decision_job["future"].result()
+        del st.session_state["decision_job"]
+        if status == 200:
+            label = RESOLUTION_LABELS.get(result["resolution"], result["resolution"])
+            st.session_state["operator_flash"] = (f"Decisión registrada sobre {decision_job['label']}. "
+                                                  f"Resultado: {label}. {result.get('final_message') or ''}")
+        else:
+            st.error(f"No se pudo registrar la decisión ({status}): {result}")
+        decision_job = None
+    if decision_job:
+        waiting_note(decision_job, f"Ejecutando la decisión sobre {decision_job['label']}")
     flash = st.session_state.pop("operator_flash", None)
     if flash:
         st.success(flash)
+    busy = decision_job is not None
     overview = api("GET", "/approvals") or {"total": 0, "items": [], "counts": {}}
     counts = overview["counts"]
     by_tool, by_priority, by_category = (counts.get("por_tipo", {}), counts.get("por_prioridad", {}),
@@ -175,11 +259,11 @@ with tab_operator:
                                     key=f"comment-{action['action_id']}", max_chars=500)
             c1, c2, c3 = st.columns(3)
             chosen = None
-            if c1.button("Aprobar", key=f"ok-{action['action_id']}", type="primary"):
+            if c1.button("Aprobar", key=f"ok-{action['action_id']}", type="primary", disabled=busy):
                 chosen = "approve"
-            if c2.button("Aprobar con cambios", key=f"edit-{action['action_id']}"):
+            if c2.button("Aprobar con cambios", key=f"edit-{action['action_id']}", disabled=busy):
                 chosen = "edit"
-            if c3.button("Rechazar", key=f"no-{action['action_id']}"):
+            if c3.button("Rechazar", key=f"no-{action['action_id']}", disabled=busy):
                 chosen = "reject"
             decision = None
             if chosen:
@@ -188,14 +272,13 @@ with tab_operator:
                     decision = form.payload
                 else:
                     st.error("No se envió la decisión:\n\n" + "\n".join(f"- {e}" for e in form.errors.values()))
-            if decision:
+            if decision and not busy:
                 payload = {"action_id": action["action_id"], **decision}
-                with st.spinner("Ejecutando la decisión..."):
-                    result = api("POST", f"/conversations/{item['thread_id']}/decision", json=payload)
-                if result:
-                    label = RESOLUTION_LABELS.get(result["resolution"], result["resolution"])
-                    st.session_state["operator_flash"] = (
-                        f"Decisión registrada sobre {TOOL_LABELS[item['tool']]} (documento {item['document_id'] or '-'}). "
-                        f"Resultado: {label}. {result.get('final_message') or ''}"
-                    )
-                    st.rerun()
+                start_job("decision_job", "POST", f"/conversations/{item['thread_id']}/decision", payload,
+                          label=f"{TOOL_LABELS[item['tool']]} (documento {item['document_id'] or '-'})")
+                st.rerun()
+
+# While the agent or a decision is still running, refresh the page to show progress.
+if "start_job" in st.session_state or "decision_job" in st.session_state:
+    time.sleep(REFRESH_SECONDS)
+    st.rerun()
