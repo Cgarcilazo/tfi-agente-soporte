@@ -10,6 +10,8 @@ Un agente de soporte técnico para clientes de un proveedor de internet por fibr
 
 El detalle está en [Qué atiende el agente](#qué-atiende-el-agente).
 
+Documento de entrega (PDF): [`docs/TFI_Agente_Soporte_Sin_Internet.pdf`](docs/TFI_Agente_Soporte_Sin_Internet.pdf). Se regenera con `python docs/entrega/build.py` (requiere Google Chrome, `pypdf` y `reportlab`).
+
 ## 1. Integrantes
 
 - Cristian Garcilazo
@@ -224,10 +226,11 @@ Con `BACKEND=mock` no hace falta el servidor MCP.
    - Se puede filtrar por tipo de acción (reiniciar módem o crear ticket), prioridad, categoría de ticket y documento.
    - El orden es prioridad alta primero y, dentro de cada prioridad, la propuesta más vieja primero.
 
+3. De vuelta en **Cliente**, la conversación termina con la resolución `reinicio_modem` y el mensaje final.
+
 La UI valida los formularios antes de llamar a la API (`ui/validation.py`):
 - Del lado del cliente, el mensaje es obligatorio. El documento y el teléfono son opcionales, pero si se cargan se limpian y se validan; por ejemplo, `10.101.010-10` se convierte en `1010101010`.
 - Del lado del operador, su nombre es obligatorio y el comentario también, al rechazar o al aprobar con cambios. Los argumentos editados tienen que ser un JSON válido y distinto del original.
-3. De vuelta en **Cliente**, la conversación termina con la resolución `reinicio_modem` y el mensaje final.
 
 **Desde la API:**
 
@@ -368,5 +371,5 @@ La política de referencia (`scripted`) también da 18/18 ([`evals/results/scrip
 ├── data/mock/sysbrazo_mock.json       # datos sintéticos
 ├── tests/
 ├── evals/   # dataset.json, run_eval.py, results/
-└── docs/    # arquitectura.md, decisiones.md, guion_demo.md
+└── docs/    # arquitectura.md, decisiones.md, guion_demo.md, PDF de entrega y su fuente (entrega/)
 ```

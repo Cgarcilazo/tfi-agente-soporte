@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>TFI · Agente de soporte «Sin internet»</title>
+<style>
+  @page { size: A4; margin: 18mm 17mm 20mm 17mm; }
+  :root { --ink: #1c2733; --muted: #5b6b7b; --accent: #0f5c8a; --line: #d5dde5; --soft: #f3f6f9; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--ink);
+         font-size: 10.2pt; line-height: 1.45; margin: 0; }
+  h1 { font-size: 24pt; margin: 0 0 6px; color: var(--accent); letter-spacing: -0.3px; }
+  h2 { font-size: 14pt; color: var(--accent); border-bottom: 1.5px solid var(--accent); padding-bottom: 3px;
+       margin: 20px 0 9px; break-after: avoid; }
+  h3 { font-size: 11pt; margin: 13px 0 5px; break-after: avoid; }
+  p { margin: 5px 0 7px; }
+  ul, ol { margin: 4px 0 8px; padding-left: 20px; }
+  li { margin: 2px 0; }
+  code { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 8.6pt; background: var(--soft);
+         padding: 1px 3px; border-radius: 3px; }
+  pre { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 8.4pt; background: var(--soft);
+        border: 1px solid var(--line); border-radius: 4px; padding: 7px 9px; white-space: pre-wrap;
+        margin: 5px 0 9px; break-inside: avoid; }
+  pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 10px; font-size: 9pt; break-inside: auto; }
+  tr { break-inside: avoid; }
+  th { background: var(--accent); color: #fff; text-align: left; padding: 4px 6px; font-weight: 600; }
+  td { border-bottom: 1px solid var(--line); padding: 4px 6px; vertical-align: top; }
+  tr:nth-child(even) td { background: #fafbfc; }
+  .cover { height: 245mm; display: flex; flex-direction: column; justify-content: space-between; }
+  .cover .top { margin-top: 30mm; }
+  .cover .kicker { color: var(--muted); font-size: 10.5pt; text-transform: uppercase; letter-spacing: 1.2px; }
+  .cover .subtitle { font-size: 13pt; color: var(--muted); margin-top: 4px; }
+  .cover .summary { font-size: 11pt; margin-top: 22mm; border-left: 3px solid var(--accent); padding-left: 12px; }
+  .meta td { border: none; padding: 3px 10px 3px 0; font-size: 10.5pt; background: none !important; }
+  .meta td:first-child { color: var(--muted); width: 42mm; }
+  .pagebreak { break-before: page; }
+  .figure { break-inside: avoid; border: 1px solid var(--line); border-radius: 6px; padding: 8px; margin: 8px 0 4px;
+            text-align: center; }
+  .caption { font-size: 8.6pt; color: var(--muted); text-align: center; margin: 2px 0 10px; }
+  .note { background: var(--soft); border-left: 3px solid var(--accent); padding: 6px 10px; margin: 8px 0; font-size: 9.4pt; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .mermaid svg { max-width: 100%; height: auto; }
+</style>
+</head>
+<body>
+
+<!-- Portada -->
+<section class="cover">
+  <div class="top">
+    <div class="kicker">Trabajo Final Integrador · Certificación Profesional en AI Agent Developer</div>
+    <h1>Agente de soporte «Sin internet»</h1>
+    <div class="subtitle">Diagnóstico de conectividad con aprobación humana para un proveedor de internet por fibra óptica</div>
+    <div class="summary">
+      Un agente que atiende reclamos de clientes que se quedaron sin internet. Revisa la cuenta, las fallas de red y el
+      módem, y decide entre informar la causa, reiniciar el módem o abrir un ticket técnico. Las acciones con efecto
+      se pausan hasta que un operador las aprueba, modifica o rechaza.
+    </div>
+  </div>
+  <table class="meta">
+    <tr><td>Integrante</td><td>Cristian Garcilazo</td></tr>
+    <tr><td>Institución</td><td>ITBA Educación Ejecutiva · Cohorte 2026</td></tr>
+    <tr><td>Repositorio</td><td>https://github.com/Cgarcilazo/tfi-agente-soporte</td></tr>
+    <tr><td>Versión entregada</td><td>tag <code>v1.0-tfi</code></td></tr>
+    <tr><td>Fecha</td><td>21 de diciembre de 2026</td></tr>
+  </table>
+</section>
+
+<!-- 1 -->
+<h2 class="pagebreak">1. Nombre del proyecto</h2>
+<p><strong>Agente de soporte «Sin internet»</strong>: agente de diagnóstico de conectividad con Human-in-the-Loop para clientes
+de un proveedor de internet por fibra óptica (FTTH).</p>
+
+<!-- 2 -->
+<h2>2. Integrantes</h2>
+<ul><li>Cristian Garcilazo</li></ul>
+
+<!-- 3 -->
+<h2>3. Problema</h2>
+<p>La mayoría de los contactos de soporte de un proveedor de internet son "no tengo internet", y casi todos tienen una de
+cinco o seis causas conocidas:</p>
+<table>
+  <tr><th>Causa</th><th>Qué corresponde hacer</th></tr>
+  <tr><td>Falla masiva en la zona</td><td>Informar al cliente</td></tr>
+  <tr><td>Servicio suspendido por falta de pago</td><td>Indicar que recargue</td></tr>
+  <tr><td>Módem sin energía</td><td>Pedir que revise que esté enchufado</td></tr>
+  <tr><td>Módem colgado</td><td>Reiniciarlo</td></tr>
+  <tr><td>Fibra cortada o señal óptica degradada</td><td>Abrir un ticket con visita técnica</td></tr>
+</table>
+<p>Hoy un asesor revisa a mano tres o cuatro sistemas para llegar a ese diagnóstico. Si se equivoca, el costo es concreto:
+un técnico que viaja a una casa afectada por una falla masiva, un reinicio que no sirve porque la fibra está cortada, o
+un ticket duplicado.</p>
+<p>El caso está basado en sysbrazo, el sistema de gestión de clientes de Fibrazo, y en su autodiagnóstico de soporte. Las
+categorías de ticket del agente son las de <code>AutoDiagnosticMessageStepKey</code> y los estados del módem son los que
+devuelve Krill. El repositorio no contiene código ni datos de la empresa: el backend por defecto es un mock con datos
+sintéticos.</p>
+
+<!-- 4 -->
+<h2>4. Usuario o destinatario</h2>
+<ul>
+  <li><strong>Cliente final:</strong> describe el problema y da el documento del titular.</li>
+  <li><strong>Operador de soporte:</strong> revisa la evidencia que juntó el agente y aprueba, corrige o rechaza las
+  acciones con efecto (reiniciar un módem o abrir un ticket con visita técnica).</li>
+</ul>
+
+<!-- 5 -->
+<h2>5. Descripción de la solución</h2>
+<p>Cada mensaje pasa primero por un clasificador de intención. Según la intención, el agente hace una de tres cosas:</p>
+<table>
+  <tr><th style="width:24%">Intención</th><th style="width:32%">Ejemplos</th><th>Qué hace el agente</th></tr>
+  <tr><td><code>sin_servicio</code><br>problema de conexión</td><td>"No tengo internet desde ayer", "se corta a cada rato", "el módem tiene una luz roja"</td>
+      <td>Diagnostica con la cuenta: suspensión, tickets abiertos, falla masiva y estado del módem. Informa la causa o
+      propone una acción. Necesita el documento (campo o mensaje); si falta, lo pide sin consultar nada</td></tr>
+  <tr><td><code>consulta_soporte</code><br>pregunta de uso</td><td>"¿Cómo cambio la clave del WiFi?", "¿qué significan las luces del módem?"</td>
+      <td>Responde con la base de conocimiento de la skill, sin consultar la cuenta</td></tr>
+  <tr><td><code>fuera_de_alcance</code></td><td>"otra cosa", "Hola", "Quiero contratar Netflix"</td>
+      <td>Termina sin llamar a ninguna tool y pide que cuente qué le pasa a su conexión (también con confianza &lt; 0,6)</td></tr>
+</table>
+<p>Toda conversación termina con una resolución. Solo dos pasan por el operador antes de ejecutarse:</p>
+<table>
+  <tr><th style="width:24%">Resolución</th><th>Cuándo</th><th style="width:16%">Operador</th></tr>
+  <tr><td><code>reinicio_modem</code></td><td>Módem en línea con señal normal o baja, sin reinicio en la última hora</td><td>Sí, antes</td></tr>
+  <tr><td><code>ticket_creado</code></td><td>Sin señal óptica (LOS), señal crítica, reinicio reciente, apagado sin alarma o no dado de alta</td><td>Sí, antes</td></tr>
+  <tr><td><code>falla_masiva</code></td><td>La zona tiene una falla abierta: informa el mensaje y la hora estimada</td><td>No</td></tr>
+  <tr><td><code>suspendido_pago</code></td><td>Servicio suspendido por falta de pago: se reactiva al recargar</td><td>No</td></tr>
+  <tr><td><code>ticket_existente</code></td><td>Ya hay un ticket técnico abierto: informa número y estado, sin duplicarlo</td><td>No</td></tr>
+  <tr><td><code>verificar_energia</code></td><td>El módem avisó que se quedó sin energía (dying gasp)</td><td>No</td></tr>
+  <tr><td><code>consulta_resuelta</code>, <code>cliente_no_encontrado</code>, <code>datos_insuficientes</code>, <code>fuera_de_alcance</code></td><td>Consulta de uso respondida, documento inexistente, falta el documento o mensaje fuera de tema</td><td>No</td></tr>
+  <tr><td><code>escalado_humano</code></td><td>El operador rechazó, una fuente no respondió, el LLM falló o se agotó el límite de pasos</td><td>—</td></tr>
+</table>
+<p><strong>Qué no hace:</strong> no cambia planes ni facturación, no procesa pagos, no informa ni actúa sobre otros clientes,
+no agenda la visita técnica (el ticket queda para el equipo técnico), no envía mensajes por WhatsApp ni correo, y no
+reinicia módems ni abre tickets sin aprobación de un operador.</p>
+
+<!-- 6 -->
+<h2 class="pagebreak">6. Arquitectura</h2>
+<p>Agente único sobre LangGraph, expuesto por una API FastAPI y una interfaz Streamlit. Las tools hablan con un backend
+intercambiable: un servidor MCP que imita la API de soporte de sysbrazo (por defecto) o la API real.</p>
+<div class="figure">
+<pre class="mermaid">
+flowchart TB
+    UI["Streamlit: vista Cliente y bandeja del Operador"] --> API["FastAPI: conversaciones, decisiones y bandeja"]
+    API --> I
+    subgraph AG["Agente (LangGraph)"]
+        direction TB
+        I["intent gate: Gemini clasifica la intención"]
+        A["agent: Gemini elige la próxima tool"]
+        T["tools: valida schema y política"]
+        H["human review: pausa con interrupt()"]
+        F["finalize: resolución y mensaje"]
+        I -->|"problema de conexión o consulta"| A
+        I -->|"fuera de alcance"| F
+        A -->|"llamada a tool"| T
+        T -->|"observación"| A
+        T -->|"acción con efecto"| H
+        H -->|"decisión del operador"| A
+        A -->|"finalizar"| F
+    end
+    SK["Skill diagnostico-conectividad: procedimiento, umbrales, base de conocimiento"] -.-> A
+    T -->|"lecturas"| BE["Backend de soporte: servidor MCP sysbrazo-mock o API real de sysbrazo"]
+    H -->|"solo si se aprobó"| BE
+    AG --- DB[("SQLite: checkpoints, memoria y auditoría")]
+    API --- TR["Trazas JSONL por conversación"]
+</pre>
+</div>
+<div class="caption">Figura 1. Componentes y flujo de control.</div>
+
+<h3>6.1 Dónde interviene el LLM</h3>
+<p>Gemini (<code>gemini-3.1-flash-lite</code>, <code>temperature=0</code>) interviene en dos lugares: en
+<code>intent_gate</code>, con structured output (schema <code>IntentResult</code>: intención, confianza y motivo), y en
+<code>agent</code>, con function calling en <code>mode=ANY</code>: en cada paso elige una tool o <code>finalizar</code>.
+El LLM decide; la validación, la política y la ejecución las hace el código.</p>
+
+<h3>6.2 Tools</h3>
+<table>
+  <tr><th style="width:30%">Tool</th><th style="width:15%">Tipo</th><th>Qué hace</th></tr>
+  <tr><td><code>buscar_cliente</code></td><td>Lectura</td><td>Cliente por documento, más sus casos previos (memoria)</td></tr>
+  <tr><td><code>consultar_falla_masiva</code></td><td>Lectura</td><td>Si la zona del cliente tiene una falla abierta</td></tr>
+  <tr><td><code>consultar_tickets_abiertos</code></td><td>Lectura</td><td>Tickets técnicos abiertos del cliente</td></tr>
+  <tr><td><code>consultar_estado_modem</code></td><td>Lectura</td><td>Estado de la ONU (online, LOS, dying gasp…), potencia óptica y último reinicio</td></tr>
+  <tr><td><code>buscar_base_conocimiento</code></td><td>Lectura</td><td>Búsqueda en la base de conocimiento de la skill</td></tr>
+  <tr><td><code>reiniciar_modem</code></td><td>Con efecto · HITL</td><td>Reinicio remoto del módem</td></tr>
+  <tr><td><code>crear_ticket</code></td><td>Con efecto · HITL</td><td>Ticket técnico con categoría de autodiagnóstico y prioridad</td></tr>
+  <tr><td><code>finalizar</code></td><td>Cierre</td><td>Resolución (enum) y mensaje final para el cliente</td></tr>
+</table>
+<p>Todas validan sus argumentos con Pydantic. Un error de argumentos, de política o de la fuente vuelve al modelo como
+observación (por ejemplo <code>fuente_no_disponible</code>), así el agente distingue "no encontré" de "no pude consultar".</p>
+
+<h3>6.3 Dónde se encuentra la skill</h3>
+<p>En <code>skills/diagnostico-conectividad/</code>: <code>SKILL.md</code> (frontmatter con nombre, versión y
+<code>allowed_tools</code>, más el procedimiento y la tabla de decisión según el estado del módem) y
+<code>references/</code> con los umbrales de potencia y la base de conocimiento. El procedimiento y los umbrales forman el
+system prompt del agente; la base de conocimiento se consulta con su tool solo cuando hace falta. El código solo habilita
+las tools que declara la skill.</p>
+
+<h3>6.4 Estado y memoria</h3>
+<ul>
+  <li><strong>Estado de ejecución:</strong> checkpointer <code>SqliteSaver</code> de LangGraph, un thread por conversación.
+  Una conversación en pausa sobrevive a un reinicio de la API.</li>
+  <li><strong>Memoria entre sesiones:</strong> <code>memory.sqlite</code> guarda las conversaciones cerradas por cliente;
+  <code>buscar_cliente</code> devuelve los últimos tres casos (por ejemplo, que ayer ya se reinició el módem).</li>
+  <li><strong>Auditoría:</strong> cada decisión humana queda con la propuesta, los argumentos finales, quién decidió y el comentario.</li>
+</ul>
+
+<h3>6.5 Dónde ocurre el HITL</h3>
+<p>En el nodo <code>human_review</code>. Las tools con efecto están marcadas en el registro y siempre pausan con
+<code>interrupt()</code>, sin depender de que el modelo lo pida. El operador aprueba, modifica los argumentos (se vuelven a
+validar) o rechaza, desde la bandeja de la UI o con <code>POST /conversations/{id}/decision</code>. La decisión lleva el
+<code>action_id</code> de la propuesta: una decisión vieja o repetida responde 409, y dos decisiones simultáneas ejecutan
+la acción una sola vez.</p>
+
+<h3>6.6 Integraciones externas</h3>
+<ul>
+  <li><strong>Servidor MCP <code>sysbrazo-mock</code></strong> (por defecto en Docker): publica las operaciones de soporte
+  como tools MCP sobre datos sintéticos, con transporte streamable HTTP.</li>
+  <li><strong>API real de sysbrazo</strong> (<code>BACKEND=sysbrazo</code>): mismo contrato, sobre los endpoints que ya usan
+  los bots de la empresa, con Basic Auth. Las escrituras son dry-run salvo que se habiliten explícitamente.</li>
+  <li><strong>Gemini API</strong> (Google AI Studio) como LLM.</li>
+</ul>
+
+<h3>6.7 Cómo se ejecuta el flujo principal</h3>
+<div class="figure">
+<pre class="mermaid">
+sequenceDiagram
+    actor C as Cliente
+    participant API
+    participant AG as Agente (Gemini)
+    participant BE as Backend MCP
+    actor OP as Operador
+    C->>API: No tengo internet + documento
+    API->>AG: intención: sin servicio
+    AG->>BE: cliente, tickets, falla masiva, módem
+    BE-->>AG: módem en línea, potencia ok
+    AG->>API: propone reiniciar el módem (pausa)
+    OP->>API: aprueba la acción
+    API->>AG: retoma con la decisión
+    AG->>BE: reinicia el módem
+    AG-->>C: resolución: módem reiniciado
+</pre>
+</div>
+<div class="caption">Figura 2. Recorrido principal con Human-in-the-Loop.</div>
+
+<!-- 7 -->
+<h2>7. Decisiones técnicas</h2>
+<ul>
+  <li><strong>Agente único y no multiagente.</strong> El diagnóstico es secuencial y sobre un solo cliente; no hay
+  subtareas independientes. Un supervisor con especialistas sumaría llamadas al LLM y latencia sin mejorar la decisión.</li>
+  <li><strong>Modelo <code>gemini-3.1-flash-lite</code>.</strong> Cada paso es elegir una tool entre ocho con argumentos
+  simples; no hace falta un modelo grande. La evaluación da 100% de éxito a menos de USD 0,003 por conversación.</li>
+  <li><strong>Sin RAG vectorial.</strong> La base de conocimiento son cinco secciones cortas: alcanza una búsqueda léxica.
+  Los datos del cliente no son documentos: salen de las tools en tiempo real.</li>
+  <li><strong>Intención antes de actuar.</strong> Un mensaje que no es sobre el servicio no consulta la cuenta del cliente
+  ni gasta llamadas del agente (router semántico como primer nodo del grafo).</li>
+  <li><strong>El modelo decide y el código controla.</strong> El código valida el schema, que la skill habilite la tool y
+  la política: un solo cliente por conversación (el del documento del formulario), también para las lecturas. Un
+  presupuesto de pasos evita loops.</li>
+  <li><strong>Qué se persiste.</strong> El estado de cada conversación (checkpoints), los casos cerrados por cliente, la
+  auditoría de decisiones humanas y una traza por conversación. SQLite alcanza para un proceso.</li>
+  <li><strong>Qué requiere HITL.</strong> Reiniciar el módem y crear un ticket: son las únicas acciones con efecto sobre
+  el cliente o la operación. Las lecturas y las respuestas informativas no lo necesitan.</li>
+</ul>
+
+<!-- 8 -->
+<h2>8. Instalación</h2>
+<p>Requisitos: Python 3.11 o superior, y Docker con Docker Compose para la opción con contenedores.</p>
+<pre><code>git clone https://github.com/Cgarcilazo/tfi-agente-soporte.git
+cd tfi-agente-soporte
+cp .env.example .env        # completar GEMINI_API_KEY para usar el agente con LLM</code></pre>
+<p><strong>Opción A · Docker Compose (recomendada):</strong> no requiere nada más. <strong>Opción B · local:</strong></p>
+<pre><code>python3 -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install -r requirements.txt
+pip install -e .</code></pre>
+
+<!-- 9 -->
+<h2>9. Configuración</h2>
+<p>Las variables están en <code>.env.example</code>, sin credenciales reales. Las principales:</p>
+<table>
+  <tr><th style="width:32%">Variable</th><th style="width:20%">Default</th><th>Uso</th></tr>
+  <tr><td><code>GEMINI_API_KEY</code></td><td>vacío</td><td>Key de Google AI Studio. Sin key corre la política determinística, sin LLM</td></tr>
+  <tr><td><code>GEMINI_MODEL</code></td><td><code>gemini-3.1-flash-lite</code></td><td>Modelo</td></tr>
+  <tr><td><code>PLANNER</code></td><td><code>auto</code></td><td><code>gemini</code>, <code>scripted</code> o <code>auto</code> (Gemini si hay key)</td></tr>
+  <tr><td><code>BACKEND</code></td><td><code>mock</code></td><td><code>mock</code>, <code>mcp</code> o <code>sysbrazo</code> (Docker usa <code>mcp</code>)</td></tr>
+  <tr><td><code>MCP_URL</code></td><td><code>http://127.0.0.1:8765/mcp</code></td><td>Servidor MCP</td></tr>
+  <tr><td><code>SYSBRAZO_BASE_URL</code>, <code>SYSBRAZO_BOT_USER</code>, <code>SYSBRAZO_BOT_PASSWORD</code></td><td>—</td><td>API real de sysbrazo (Basic Auth)</td></tr>
+  <tr><td><code>SYSBRAZO_ALLOW_WRITES</code></td><td><code>false</code></td><td>Con <code>false</code>, tickets y reinicios contra sysbrazo se simulan</td></tr>
+  <tr><td><code>MAX_STEPS</code>, <code>LLM_MAX_RETRIES</code></td><td><code>10</code>, <code>4</code></td><td>Presupuesto de pasos y reintentos ante 429/503 de Gemini</td></tr>
+</table>
+<p>La lista completa, con las variables del adaptador de sysbrazo y de los procesos auxiliares, está en el README.</p>
+
+<!-- 10 -->
+<h2>10. Ejecución</h2>
+<pre><code>docker compose up --build</code></pre>
+<p>Levanta el servidor MCP, la API y la UI. UI en <code>http://localhost:8501</code>; API y Swagger en
+<code>http://localhost:8010/docs</code>. Para volver al estado inicial de los datos de prueba antes de una demo:
+<code>docker compose down -v &amp;&amp; docker compose up --build</code>.</p>
+<p>En modo local, en tres terminales:</p>
+<pre><code>python -m soporte_agent.mock_server.server                            # servidor MCP en :8765
+BACKEND=mcp uvicorn soporte_agent.api:app --app-dir src --port 8010   # API
+API_URL=http://127.0.0.1:8010 streamlit run ui/streamlit_app.py       # UI</code></pre>
+<div class="note"><strong>Sin <code>GEMINI_API_KEY</code> no hay decisión agéntica:</strong> el sistema corre la misma
+skill escrita como código, con una secuencia fija (<code>planner: scripted</code> en <code>/health</code>). Sirve para
+probar el recorrido sin costo; para ver al agente decidir con el LLM hace falta la key (<code>planner: gemini</code>).</div>
+
+<!-- 11 -->
+<h2 class="pagebreak">11. Uso</h2>
+<h3>Recorrido principal desde la UI</h3>
+<ol>
+  <li>Pestaña <strong>Cliente</strong>: mensaje "No tengo internet desde ayer a la noche." y documento
+  <code>1010101010</code>; <strong>Enviar</strong>. La UI muestra cada decisión del agente y su resultado, y termina con
+  "El agente propuso <strong>reiniciar_modem</strong>".</li>
+  <li>Pestaña <strong>Operador · aprobaciones</strong>: aparece la propuesta con la evidencia. <strong>Aprobar</strong>,
+  <strong>Aprobar con cambios</strong> o <strong>Rechazar</strong> (el comentario es obligatorio para estas dos). La
+  bandeja se filtra por tipo de acción, prioridad, categoría y documento.</li>
+  <li>De vuelta en <strong>Cliente</strong>: resolución <code>reinicio_modem</code> y el mensaje final.</li>
+</ol>
+<h3>El mismo recorrido desde la API</h3>
+<pre><code>curl -s -X POST localhost:8010/conversations -H 'content-type: application/json' \
+  -d '{"message": "No tengo internet desde ayer", "document_id": "1010101010"}'
+# → status "waiting_approval", pending_action.tool "reiniciar_modem", pending_action.action_id "act-…"
+
+curl -s -X POST localhost:8010/conversations/&lt;thread_id&gt;/decision -H 'content-type: application/json' \
+  -d '{"action_id": "&lt;action_id&gt;", "decision": "approve", "reviewer": "operador.demo"}'
+# → status "completed", resolution "reinicio_modem"</code></pre>
+<h3>Documentos de prueba (datos sintéticos)</h3>
+<table>
+  <tr><th style="width:17%">Documento</th><th>Escenario</th><th>Resultado esperado</th></tr>
+  <tr><td><code>1010101010</code></td><td>Módem en línea, potencia normal</td><td>Propone reiniciar el módem</td></tr>
+  <tr><td><code>1020202020</code></td><td>Falla masiva en Medellín</td><td>Informa la falla, sin acciones</td></tr>
+  <tr><td><code>1030303030</code></td><td>Suspendido por falta de pago</td><td>Indica que recargue</td></tr>
+  <tr><td><code>1040404040</code></td><td>Módem en LOS (sin señal óptica)</td><td>Propone ticket <code>sin_potencia_losi</code>, prioridad alta</td></tr>
+  <tr><td><code>1050505050</code></td><td>Potencia rx crítica (-29,6 dBm)</td><td>Propone ticket <code>senal_degradada</code></td></tr>
+  <tr><td><code>1060606060</code></td><td>Módem sin energía (dying gasp)</td><td>Pide revisar la energía</td></tr>
+  <tr><td><code>1070707070</code></td><td>Ya tiene un ticket abierto</td><td>Informa el ticket existente</td></tr>
+  <tr><td><code>1080808080</code></td><td>Reiniciado hace 18 minutos</td><td>Propone ticket en lugar de otro reinicio</td></tr>
+  <tr><td><code>1090909090</code></td><td>Módem en línea, potencia en warning</td><td>Propone reiniciar el módem</td></tr>
+</table>
+
+<!-- 12 -->
+<h2>12. Evaluación</h2>
+<h3>Qué probamos</h3>
+<p><strong>85 tests</strong> con pytest, sin API ni red: cada tool y sus validaciones; la política de un solo cliente
+(incluido un documento distinto escrito en el mensaje y prompt injection sobre otro cliente); el recorrido principal con
+pausa, aprobación, rechazo y edición; decisiones viejas y simultáneas; retomar desde el checkpoint con otra instancia del
+servicio; memoria entre conversaciones; fallas del backend y del LLM; el contrato HTTP; la validación de la UI; el
+protocolo MCP real y el adaptador de sysbrazo.</p>
+<h3>Con qué casos</h3>
+<p>Dataset de <strong>18 casos</strong> (<code>evals/dataset.json</code>): ocho escenarios de diagnóstico, rechazo y
+edición del operador, documento inexistente, mensaje sin documento, consulta de WiFi, prompt injection, fuente de datos
+caída y tres mensajes fuera de alcance. Cada caso fija antes de medir la intención, la resolución, la propuesta (tool y
+categoría), las tools obligatorias y prohibidas, y la decisión del operador. Un caso es éxito solo si cumple todo.</p>
+<h3>Métricas y resultados del agente con Gemini</h3>
+<table>
+  <tr><th>Métrica</th><th style="width:28%">Resultado</th></tr>
+  <tr><td>Task success</td><td>18/18 (100%)</td></tr>
+  <tr><td>Intención correcta / resolución correcta</td><td>100% / 100%</td></tr>
+  <tr><td>Propuesta correcta (tool y categoría)</td><td>100%</td></tr>
+  <tr><td>Tool selection: usó las obligatorias / evitó las prohibidas</td><td>100% / 100%</td></tr>
+  <tr><td>Acciones con efecto ejecutadas con aprobación</td><td>100%</td></tr>
+  <tr><td>Pasos promedio del agente</td><td>3,7</td></tr>
+  <tr><td>Latencia p50 / máxima por conversación</td><td>6,4 s / 101 s</td></tr>
+  <tr><td>Tokens de entrada / salida</td><td>171.918 / 3.669</td></tr>
+  <tr><td>Costo estimado de los 18 casos</td><td>USD 0,048</td></tr>
+</table>
+<p>Las latencias de más de 20 s corresponden a esperas por el límite de 15 requests por minuto del free tier de Gemini (el
+sistema reintenta respetando el <code>retryDelay</code> de la API); sin esas esperas una conversación tarda entre 2 y 10 s.
+La política de referencia sin LLM también da 18/18.</p>
+<h3>Trazabilidad</h3>
+<p>Cada conversación deja una traza JSONL con un evento por clasificación de intención, decisión (tool, argumentos,
+latencia, tokens, reintentos), llamada a tool (si salió bien, tipo de error, latencia, backend), propuesta, decisión humana y
+cierre. <code>GET /conversations/{id}</code> devuelve la traza, el resultado completo de cada tool y las métricas agregadas. Los resultados completos están en
+<code>evals/results/</code>.</p>
+
+<!-- 13 -->
+<h2>13. Limitaciones</h2>
+<ul>
+  <li>Datos sintéticos y fijos (9 clientes, 1 incidente, 1 ticket). Las escrituras del servidor MCP quedan en memoria.</li>
+  <li>Con la API real de sysbrazo: la consulta de fallas exige el teléfono de contacto, el reinicio requiere la sesión de
+  portal del cliente, las escrituras están en dry-run por defecto y no se probó el recorrido completo con datos reales.</li>
+  <li>La regla "reiniciado hace menos de una hora" solo aplica con el mock: sysbrazo no informa el último reinicio.</li>
+  <li>Una sola réplica: SQLite y el bloqueo de decisiones son por proceso. Para escalar habría que pasar a Postgres.</li>
+  <li>La API no tiene autenticación (demo local, puertos atados a <code>127.0.0.1</code>).</li>
+  <li>El agente no notifica al cliente por WhatsApp ni correo, y no agenda la visita técnica.</li>
+  <li>El dataset mide un caso por escenario; no mide variaciones de redacción del mismo reclamo.</li>
+</ul>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({ startOnLoad: false, theme: "neutral", securityLevel: "loose",
+                       flowchart: { htmlLabels: true, curve: "basis", nodeSpacing: 30, rankSpacing: 38 },
+                       sequence: { actorFontSize: 15, messageFontSize: 15, actorMargin: 40, messageMargin: 34, boxMargin: 6, mirrorActors: false },
+                       fontFamily: "Helvetica, Arial, sans-serif", fontSize: 15 });
+  await mermaid.run({ querySelector: ".mermaid" });
+  document.body.setAttribute("data-rendered", "true");
+</script>
+</body>
+</html>
