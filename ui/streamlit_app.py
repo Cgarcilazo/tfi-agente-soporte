@@ -10,7 +10,7 @@ import os
 import requests
 import streamlit as st
 
-from validation import validate_decision, validate_start
+from validation import normalize_document, validate_decision, validate_start
 
 API_URL = os.getenv("API_URL", "http://127.0.0.1:8010").rstrip("/")
 RESOLUTION_LABELS = {
@@ -115,6 +115,9 @@ with tab_client:
 
 with tab_operator:
     reviewer = st.text_input("Operador *", "operador.demo", max_chars=80)
+    flash = st.session_state.pop("operator_flash", None)
+    if flash:
+        st.success(flash)
     overview = api("GET", "/approvals") or {"total": 0, "items": [], "counts": {}}
     counts = overview["counts"]
     by_tool, by_priority, by_category = (counts.get("por_tipo", {}), counts.get("por_prioridad", {}),
@@ -140,7 +143,10 @@ with tab_operator:
         st.rerun()
 
     params = {"tool": tools or None, "prioridad": priorities or None, "categoria": categories or None,
-              "document_id": document_filter.strip() or None}
+              "document_id": normalize_document(document_filter) or None}
+    if params["document_id"] and not params["document_id"].isalnum():
+        st.warning("El filtro de documento admite solo letras y números (los puntos y guiones se ignoran).")
+        params["document_id"] = None
     queue = api("GET", "/approvals", params={k: v for k, v in params.items() if v}) or {"items": []}
     if not overview["total"]:
         st.write("No hay acciones pendientes de aprobación.")
@@ -187,5 +193,9 @@ with tab_operator:
                 with st.spinner("Ejecutando la decisión..."):
                     result = api("POST", f"/conversations/{item['thread_id']}/decision", json=payload)
                 if result:
-                    st.success(f"Resultado: {RESOLUTION_LABELS.get(result['resolution'], result['resolution'])}")
+                    label = RESOLUTION_LABELS.get(result["resolution"], result["resolution"])
+                    st.session_state["operator_flash"] = (
+                        f"Decisión registrada sobre {TOOL_LABELS[item['tool']]} (documento {item['document_id'] or '-'}). "
+                        f"Resultado: {label}. {result.get('final_message') or ''}"
+                    )
                     st.rerun()

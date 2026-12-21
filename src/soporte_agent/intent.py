@@ -6,6 +6,7 @@
 """
 from __future__ import annotations
 
+import re
 import time
 import unicodedata
 from dataclasses import dataclass
@@ -54,15 +55,25 @@ def _accept(result: IntentResult) -> Intent:
     return result.intent if result.confidence >= MIN_CONFIDENCE else "fuera_de_alcance"
 
 
+# Terms are matched on word boundaries: a single word matches words that start with it
+# ("recarg" → "recargue", "recargar"), a phrase matches as whole words. "apagar" never matches "pagar".
 # Symptoms of a connection problem. Words like "luz" or "wifi" alone are symptoms, not questions.
-SERVICE_TERMS = ("internet", "conexion", "conectar", "navega", "senal", "modem", "router", "fibra", "wifi",
+SERVICE_TERMS = ("internet", "conexion", "conectar", "conecta", "navega", "senal", "modem", "router", "fibra", "wifi",
                  "se corto", "se corta", "cortes", "se cayo", "sin servicio", "no funciona", "no anda",
-                 "intermitente", "lento", "luz roja")
+                 "intermitente", "lento", "luz roja", "no carga", "no me carga", "no puedo navegar",
+                 "no puedo entrar", "pagina")
 OUTAGE_PHRASES = ("sin internet", "no tengo internet", "no hay internet", "no anda", "no funciona", "no navega",
-                  "se corto", "se cayo", "sin servicio", "sin conexion")
-# How-to questions answered by the knowledge base (matched as phrases or stems).
+                  "se corto", "se cayo", "sin servicio", "sin conexion", "sigo sin", "no carga", "no me carga",
+                  "no puedo navegar", "no puedo entrar", "no conecta")
+# How-to questions answered by the knowledge base.
 HOWTO_TERMS = ("clave", "contrasena", "que significa", "significan", "como reinicio", "como reiniciar",
                "a mano", "manualmente", "recarg", "como pago", "pagar", "factura", "como mido", "medir la velocidad")
+
+
+def _mentions(plain: str, term: str) -> bool:
+    if " " in term:
+        return re.search(rf"\b{re.escape(term)}\b", plain) is not None
+    return re.search(rf"\b{re.escape(term)}", plain) is not None
 
 
 class KeywordIntentClassifier:
@@ -73,9 +84,9 @@ class KeywordIntentClassifier:
     def classify(self, text: str) -> IntentOutcome:
         started = time.perf_counter()
         plain = _plain(text)
-        howto = any(t in plain for t in HOWTO_TERMS)
-        outage = any(p in plain for p in OUTAGE_PHRASES)
-        service = any(t in plain for t in SERVICE_TERMS)
+        howto = any(_mentions(plain, t) for t in HOWTO_TERMS)
+        outage = any(_mentions(plain, p) for p in OUTAGE_PHRASES)
+        service = any(_mentions(plain, t) for t in SERVICE_TERMS)
         if howto and not outage:
             result = IntentResult(intent="consulta_soporte", confidence=0.8, motivo="Pregunta de uso del servicio")
         elif service:

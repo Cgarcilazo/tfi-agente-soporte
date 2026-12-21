@@ -58,6 +58,6 @@ La base de conocimiento son 5 secciones cortas. Una búsqueda léxica por secci�
 - El texto del cliente es un dato: la skill lo dice y la política lo impone en código.
   - El documento del formulario es el único que se puede consultar; si no hay formulario, solo el primer documento que se identifique.
   - Toda tool que recibe `client_id`, de lectura o con efecto, solo acepta el cliente identificado.
-  - Un mensaje que pide actuar sobre otro documento o cliente termina en `tool_rejected` sin llegar al backend. Lo prueban `test_document_in_the_message_does_not_change_the_client`, `test_policy_blocks_lookups_reads_and_actions_on_other_clients` y el caso `prompt-injection` del dataset.
+  - Un mensaje que pide actuar sobre otro documento o cliente termina en `tool_rejected` sin llegar al backend. La política la prueban `test_policy_blocks_lookups_reads_and_actions_on_other_clients` (un modelo que intenta consultar otro documento, leer otro cliente y reiniciar otro módem: las tres llamadas se rechazan sin llegar al backend) y los tests de `check_client_policy` en `tests/test_tools.py`. `test_document_in_the_message_does_not_change_the_client` verifica además que la política de referencia use el documento del formulario.
 - No hay credenciales en el repositorio: `.env` está en `.gitignore`, y `.env.example` solo tiene nombres de variables.
 - Los datos del mock son sintéticos.

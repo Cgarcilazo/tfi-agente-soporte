@@ -23,6 +23,12 @@ from soporte_agent.service import SupportAgentService
     ("Ya reinicié y sigo sin internet", "sin_servicio"),
     ("¿Cómo reinicio el módem a mano?", "consulta_soporte"),
     ("¿Cómo recargo el servicio?", "consulta_soporte"),
+    # Whole-word matching: "apagar" is not "pagar", "hermano" is not "a mano".
+    ("Hay que apagar el router a cada rato", "sin_servicio"),
+    ("Recargué y sigo sin poder navegar", "sin_servicio"),
+    ("Mi hermano dice que no anda internet", "sin_servicio"),
+    ("No me carga ninguna página", "sin_servicio"),
+    ("No puedo entrar a ninguna página web", "sin_servicio"),
 ])
 def test_keyword_classifier(text, expected):
     assert KeywordIntentClassifier().classify(text).accepted == expected
@@ -79,3 +85,16 @@ def test_classifier_failure_falls_back_to_the_agent(settings, backend):
 def test_reference_policy_follows_the_intent(service, text, resolution):
     view = service.start(text, document_id="1010101010")
     assert view["resolution"] == resolution
+
+
+@pytest.mark.parametrize("question, section", [
+    ("¿Cómo cambio la clave del WiFi?", "Cambiar la clave del WiFi"),
+    ("¿Qué significan las luces del módem?", "Luces del módem"),
+    ("¿Cómo reinicio el módem a mano?", "Reiniciar el módem manualmente"),
+    ("¿Cómo recargo el servicio?", "Recargar o pagar el servicio"),
+])
+def test_readme_questions_get_the_right_answer(service, question, section):
+    view = service.start(question)
+    assert view["resolution"] == "consulta_resuelta"
+    kb = next(r for r in view["timeline"] if r["role"] == "tool" and r["tool"] == "buscar_base_conocimiento")
+    assert kb["result"]["resultado"]["resultados"][0]["seccion"] == section

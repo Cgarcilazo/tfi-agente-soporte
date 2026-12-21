@@ -172,7 +172,7 @@ Las variables de la aplicación están en [`.env.example`](.env.example), sin se
 | `GEMINI_MODEL` | `gemini-3.1-flash-lite` | Modelo |
 | `BACKEND` | `mock` | `mock` (en proceso), `mcp` (servidor MCP) o `sysbrazo` (API real) |
 | `MCP_URL` | `http://127.0.0.1:8765/mcp` | Servidor MCP para `BACKEND=mcp` |
-| `SYSBRAZO_BASE_URL`, `SYSBRAZO_BOT_USER`, `SYSBRAZO_BOT_PASSWORD` | | API de sysbrazo, con credenciales Basic Auth del consumidor `fibrazochat` o `botmaker` |
+| `SYSBRAZO_BASE_URL`, `SYSBRAZO_BOT_USER`, `SYSBRAZO_BOT_PASSWORD` | `http://localhost:8000`, vacío, vacío | API de sysbrazo, con credenciales Basic Auth del consumidor `fibrazochat` o `botmaker` |
 | `SYSBRAZO_PORTAL_TOKEN` | vacío | JWT de una sesión de portal del cliente; sin esto, `reiniciar_modem` no está disponible en sysbrazo |
 | `SYSBRAZO_ALLOW_WRITES` | `false` | Con `false`, tickets y reinicios contra sysbrazo se simulan (dry-run) |
 | `SYSBRAZO_ONU_STATUS_PATH` | vacío | Ruta interna del estado del módem en sysbrazo, con `{client_id}`. No se publica en el repositorio; sin ella, `consultar_estado_modem` responde "no disponible" |
@@ -263,7 +263,7 @@ Documentos de prueba (datos sintéticos de [`data/mock/sysbrazo_mock.json`](data
 
 ## 11. Evaluación
 
-**Tests:** 85 tests con pytest, sin API ni red (`PLANNER=scripted`, backend mock):
+**Tests:** 95 tests con pytest, sin API ni red (`PLANNER=scripted`, backend mock):
 
 ```bash
 pytest -q
@@ -271,7 +271,7 @@ pytest -q
 
 | Archivo | Qué cubre |
 |---|---|
-| `tests/test_intent.py` | El clasificador de intención, un mensaje fuera de alcance que no toca la cuenta, la confianza baja y el clasificador caído |
+| `tests/test_intent.py` | El clasificador de intención (incluidos los ejemplos de este README), un mensaje fuera de alcance que no toca la cuenta, la confianza baja, el clasificador caído y que cada pregunta de uso del README reciba la sección correcta de la base de conocimiento |
 | `tests/test_tools.py` | Cada tool, la validación de schemas, la política "solo el cliente identificado" y una fuente caída como observación |
 | `tests/test_agent_flow.py` | El recorrido principal con pausa, aprobación, rechazo y edición; una decisión vieja (409); dos decisiones simultáneas (se ejecuta una sola); un error después de ejecutar la acción; retomar desde el checkpoint con otra instancia del servicio (como después de reiniciar la API); la memoria entre conversaciones; un documento distinto en el mensaje; prompt injection sobre otro cliente; el presupuesto de pasos; la caída del LLM |
 | `tests/test_ui_validation.py` | La validación de formularios de la UI (campos obligatorios, documento y teléfono, comentario obligatorio al rechazar o editar) y su alineación con el contrato de la API |
@@ -323,6 +323,8 @@ python -m evals.run_eval --planner scripted    # política de referencia, offlin
 Las latencias de más de 20 s son de casos que esperaron por el límite de 15 requests por minuto del free tier de Gemini: el clasificador y el planner reintentan los `429` respetando el `retryDelay` de la API (`llm_retries: 6`). Sin esas esperas, una conversación completa tarda entre 2 y 10 s. Los mensajes fuera de alcance no llaman a ninguna tool: hacen una sola llamada corta al LLM (alrededor de 1 s).
 
 La política de referencia (`scripted`) también da 18/18 ([`evals/results/scripted.md`](evals/results/scripted.md)).
+
+**Traza real con Gemini:** [`evals/results/trazas/gemini_recorrido_principal.md`](evals/results/trazas/gemini_recorrido_principal.md) (y su `.jsonl`) muestra el recorrido principal hecho por el agente con Gemini, evento por evento: la intención, cada tool que eligió el modelo, la pausa, la aprobación y el cierre. Sirve como evidencia de la decisión agéntica para quien corra el proyecto sin API key.
 
 **Trazabilidad:** cada conversación deja `data/runtime/traces/<thread_id>.jsonl` con un evento por:
 - Decisión: tool, argumentos, latencia, tokens y reintentos.

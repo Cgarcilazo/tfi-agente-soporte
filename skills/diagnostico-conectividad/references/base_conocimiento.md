@@ -7,7 +7,7 @@ La clave del WiFi se cambia desde el portal de clientes, en Soporte > Cambio de 
 Luz PON fija: la fibra está conectada. Luz LOS roja o titilando: no llega señal por la fibra y hace falta un técnico. Luz POWER apagada: el módem no tiene energía. Luz WiFi apagada: la red inalámbrica está desactivada.
 
 ## Reiniciar el módem manualmente
-Desenchufá el módem de la corriente, esperá 30 segundos y volvé a enchufarlo. Tarda unos 3 minutos en volver a navegar. No presiones el botón RESET: borra la configuración.
+Para reiniciarlo a mano, desenchufá el módem de la corriente, esperá 30 segundos y volvé a enchufarlo. Tarda unos 3 minutos en volver a navegar. No presiones el botón RESET: borra la configuración.
 
 ## Internet lento
 Probá la velocidad con un equipo conectado por cable. Por WiFi la velocidad depende de la distancia al módem y de los obstáculos. Si por cable la velocidad es mucho menor al plan, contactá a soporte.

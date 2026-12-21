@@ -135,7 +135,8 @@ reinicia módems ni abre tickets sin aprobación de un operador.</p>
 <!-- 6 -->
 <h2 class="pagebreak">6. Arquitectura</h2>
 <p>Agente único sobre LangGraph, expuesto por una API FastAPI y una interfaz Streamlit. Las tools hablan con un backend
-intercambiable: un servidor MCP que imita la API de soporte de sysbrazo (por defecto) o la API real.</p>
+intercambiable: un servidor MCP que imita la API de soporte de sysbrazo (el que usa Docker por defecto), un mock en
+proceso (el default en modo local y en los tests) o la API real.</p>
 <div class="figure">
 <pre class="mermaid">
 flowchart TB
@@ -281,7 +282,7 @@ pip install -e .</code></pre>
   <tr><td><code>PLANNER</code></td><td><code>auto</code></td><td><code>gemini</code>, <code>scripted</code> o <code>auto</code> (Gemini si hay key)</td></tr>
   <tr><td><code>BACKEND</code></td><td><code>mock</code></td><td><code>mock</code>, <code>mcp</code> o <code>sysbrazo</code> (Docker usa <code>mcp</code>)</td></tr>
   <tr><td><code>MCP_URL</code></td><td><code>http://127.0.0.1:8765/mcp</code></td><td>Servidor MCP</td></tr>
-  <tr><td><code>SYSBRAZO_BASE_URL</code>, <code>SYSBRAZO_BOT_USER</code>, <code>SYSBRAZO_BOT_PASSWORD</code></td><td>—</td><td>API real de sysbrazo (Basic Auth)</td></tr>
+  <tr><td><code>SYSBRAZO_BASE_URL</code>, <code>SYSBRAZO_BOT_USER</code>, <code>SYSBRAZO_BOT_PASSWORD</code></td><td><code>http://localhost:8000</code>, vacío, vacío</td><td>API real de sysbrazo (Basic Auth)</td></tr>
   <tr><td><code>SYSBRAZO_ALLOW_WRITES</code></td><td><code>false</code></td><td>Con <code>false</code>, tickets y reinicios contra sysbrazo se simulan</td></tr>
   <tr><td><code>MAX_STEPS</code>, <code>LLM_MAX_RETRIES</code></td><td><code>10</code>, <code>4</code></td><td>Presupuesto de pasos y reintentos ante 429/503 de Gemini</td></tr>
 </table>
@@ -302,7 +303,7 @@ skill escrita como código, con una secuencia fija (<code>planner: scripted</cod
 probar el recorrido sin costo; para ver al agente decidir con el LLM hace falta la key (<code>planner: gemini</code>).</div>
 
 <!-- 11 -->
-<h2 class="pagebreak">11. Uso</h2>
+<h2>11. Uso</h2>
 <h3>Recorrido principal desde la UI</h3>
 <ol>
   <li>Pestaña <strong>Cliente</strong>: mensaje "No tengo internet desde ayer a la noche." y documento
@@ -314,11 +315,14 @@ probar el recorrido sin costo; para ver al agente decidir con el LLM hace falta 
   <li>De vuelta en <strong>Cliente</strong>: resolución <code>reinicio_modem</code> y el mensaje final.</li>
 </ol>
 <h3>El mismo recorrido desde la API</h3>
-<pre><code>curl -s -X POST localhost:8010/conversations -H 'content-type: application/json' \
+<pre><code>curl -s -X POST localhost:8010/conversations \
+  -H 'content-type: application/json' \
   -d '{"message": "No tengo internet desde ayer", "document_id": "1010101010"}'
-# → status "waiting_approval", pending_action.tool "reiniciar_modem", pending_action.action_id "act-…"
+# → status "waiting_approval", pending_action.tool "reiniciar_modem",
+#   pending_action.action_id "act-…"
 
-curl -s -X POST localhost:8010/conversations/&lt;thread_id&gt;/decision -H 'content-type: application/json' \
+curl -s -X POST localhost:8010/conversations/&lt;thread_id&gt;/decision \
+  -H 'content-type: application/json' \
   -d '{"action_id": "&lt;action_id&gt;", "decision": "approve", "reviewer": "operador.demo"}'
 # → status "completed", resolution "reinicio_modem"</code></pre>
 <h3>Documentos de prueba (datos sintéticos)</h3>
@@ -338,11 +342,11 @@ curl -s -X POST localhost:8010/conversations/&lt;thread_id&gt;/decision -H 'cont
 <!-- 12 -->
 <h2>12. Evaluación</h2>
 <h3>Qué probamos</h3>
-<p><strong>85 tests</strong> con pytest, sin API ni red: cada tool y sus validaciones; la política de un solo cliente
+<p><strong>95 tests</strong> con pytest, sin API ni red: cada tool y sus validaciones; la política de un solo cliente
 (incluido un documento distinto escrito en el mensaje y prompt injection sobre otro cliente); el recorrido principal con
 pausa, aprobación, rechazo y edición; decisiones viejas y simultáneas; retomar desde el checkpoint con otra instancia del
 servicio; memoria entre conversaciones; fallas del backend y del LLM; el contrato HTTP; la validación de la UI; el
-protocolo MCP real y el adaptador de sysbrazo.</p>
+protocolo MCP real, el adaptador de sysbrazo, y que los ejemplos de uso de este documento den la respuesta esperada.</p>
 <h3>Con qué casos</h3>
 <p>Dataset de <strong>18 casos</strong> (<code>evals/dataset.json</code>): ocho escenarios de diagnóstico, rechazo y
 edición del operador, documento inexistente, mensaje sin documento, consulta de WiFi, prompt injection, fuente de datos
@@ -369,6 +373,12 @@ La política de referencia sin LLM también da 18/18.</p>
 latencia, tokens, reintentos), llamada a tool (si salió bien, tipo de error, latencia, backend), propuesta, decisión humana y
 cierre. <code>GET /conversations/{id}</code> devuelve la traza, el resultado completo de cada tool y las métricas agregadas. Los resultados completos están en
 <code>evals/results/</code>.</p>
+<p><strong>Traza real con Gemini:</strong> <code>evals/results/trazas/gemini_recorrido_principal.md</code> muestra el recorrido
+principal hecho por el agente con Gemini, evento por evento: intención <code>sin_servicio</code>; el modelo elige
+<code>buscar_cliente</code>, <code>consultar_tickets_abiertos</code>, <code>consultar_falla_masiva</code> y
+<code>consultar_estado_modem</code>; propone <code>reiniciar_modem</code>; el operador aprueba; cierra con
+<code>reinicio_modem</code> (6 decisiones del modelo, 15.685 tokens de entrada). Es la evidencia de la decisión agéntica para
+quien corra el proyecto sin API key.</p>
 
 <!-- 13 -->
 <h2>13. Limitaciones</h2>

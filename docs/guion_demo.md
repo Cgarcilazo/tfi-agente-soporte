@@ -22,7 +22,7 @@ Preparación: `docker compose down -v && docker compose up --build` con `GEMINI_
 
 ## 4. Calidad y trazabilidad (1 min)
 
-- En la terminal, `docker compose exec api pytest -q`: 85 tests en verde.
+- En la terminal, `docker compose exec api pytest -q`: 95 tests en verde.
 - Mostrar `evals/results/gemini.md`: 18 casos, task success 100%, intención 100%, selección de tools 100% y HITL respetado 100%, a USD 0,048 en total.
 - Mostrar la traza con `GET /conversations/{id}` en Swagger (con Docker, los archivos JSONL quedan dentro del volumen): decisión → tool → propuesta → decisión humana → cierre.
 

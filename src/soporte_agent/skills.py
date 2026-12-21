@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -53,15 +54,32 @@ def load_skill(skill_dir: Path) -> Skill:
     )
 
 
+STOPWORDS = {"como", "para", "este", "esta", "esto", "tengo", "quiero", "puedo", "donde", "cuando", "porque"}
+
+
+def _words(text: str) -> list[str]:
+    plain = unicodedata.normalize("NFKD", text.lower())
+    plain = "".join(c for c in plain if not unicodedata.combining(c))
+    return re.findall(r"[a-z0-9]+", plain)
+
+
+def _matches(stem: str, words: list[str]) -> bool:
+    return any(word.startswith(stem) for word in words)
+
+
 def search_knowledge(skill: Skill, query: str, top_k: int = 2) -> list[dict]:
-    """Lexical search over `references/base_conocimiento.md`, one hit per `##` section."""
+    """Lexical search over `references/base_conocimiento.md`, one hit per `##` section.
+
+    Accents are ignored and terms are compared by their first five letters, so "reinicio"
+    finds "Reiniciar" and "recargo" finds "Recargar". Heading matches weigh 3, body matches 1.
+    """
     doc = skill.references.get("base_conocimiento.md", "")
     sections = re.findall(r"^## (.+?)\n([\s\S]*?)(?=^## |\Z)", doc, re.M)
-    terms = {t for t in re.findall(r"[a-záéíóúñ0-9]{4,}", query.lower())}
+    stems = {w[:5] for w in _words(query) if len(w) >= 4 and w not in STOPWORDS}
     ranked = []
     for heading, body in sections:
-        h, b = heading.lower(), body.lower()
-        score = sum(3 for t in terms if t in h) + sum(1 for t in terms if t in b)
+        h, b = _words(heading), _words(body)
+        score = sum(3 for s in stems if _matches(s, h)) + sum(1 for s in stems if _matches(s, b))
         if score > 0:
             ranked.append({"seccion": heading.strip(), "contenido": body.strip(), "score": score})
     ranked.sort(key=lambda row: row["score"], reverse=True)
